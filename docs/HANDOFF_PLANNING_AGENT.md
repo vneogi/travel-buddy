@@ -207,7 +207,12 @@ denylist `4f22d1d` (PR #184), and in-process cache purge
 `004ed6a` (PR #186), export plan `2fa9074` (PR #188), and
 export execute `fde1ae6` (PR #190), and in-memory export backend `0026c76` (PR #192), and Supabase export backend `f7802ad` (PR #196), and HTTP export route `16945be` (PR #199) are on main. Zanzibar owner packs: Stone
 Town `c147290` (PR #203), Nungwi `f39e41f` (PR #206).
-No Genie brief queued.
+Genie queue (owner 2026-11-29, one consolidated send, one PR each, in
+order): `docs/briefs/GENIE_SPEC58C_PLAN_SHORT_LINES.md` (Flutter parser),
+`docs/briefs/GENIE_TRIP_DELETE.md` (server route and Home button),
+`docs/briefs/GENIE_SPEC10_MOVE_NEXT_DAY.md` (server and Flutter). The two
+server slices need a Cloud Run redeploy after merge. Hosted is
+`travel-buddy-00020-b5k` from `d721b85`.
 Remaining Gap 9
 `derived_feature` table,
 unknown-time excursions, and Laos decision-cell coverage stay later.

@@ -760,6 +760,18 @@ fallback behavior.
 - [ ] Backend, Flutter, live Supabase, hosted API, signed APK, and device gates
       are run by the party that can actually observe them.
 
+## Single-trip delete (owner, 2026-11-29)
+
+The traveller can delete one trip from Home. Route
+`DELETE /api/v1/trip/{trip_id}`, owner only, 404 for missing or not owned
+(same body), 204 on success. Rows are removed children first in the
+`ERASE_STEPS` order scoped to that trip: party members, parties, edges,
+nodes, trip commands, signals and event log rows for the trip, then the
+`trip_states` row. Local caches, Ask history and pending outbox rows for the
+trip are cleared on the device. No tombstone: a backup restore can bring a
+deleted trip back (accepted for owner-only use). `/me/erase` is unchanged.
+Brief: `docs/briefs/GENIE_TRIP_DELETE.md`.
+
 ## Explicitly out of scope
 
 - Building this work before the active Laos reliability/build tranche is done.

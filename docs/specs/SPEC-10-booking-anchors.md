@@ -384,6 +384,20 @@ slot outside the conservative remaining set, return a closed
 do not call `pack_day` or invent venues. Booking save stays immediate.
 Brief: `docs/briefs/GENIE_SPEC_10_BOOKING_HITL_REFLOW.md`.
 
+### Amendment 2026-11-29: move to the next day
+
+Owner decision (2026-11-29). The reflow proposal gains a fifth intent,
+`move_next_day`. Extra flexible nodes move to the same slot on the next trip
+day instead of being skipped. If that slot is taken, the holder moves one day
+later in the same slot, and so on until a free slot (an automatic reorder,
+like swap). Every step reuses `apply_move` predicates. A node whose chain
+fails, passes the trip end, or crosses a city is skipped as before and its
+chain does not move. The intent is offered only when a following same-city
+trip day exists, and is then the default. Still HITL: the sheet shows every
+move and skip; confirm sends the expected plan and the server refuses with
+409 if the plan changed. No slot changes, no new venues, no earlier days.
+Brief: `docs/briefs/GENIE_SPEC10_MOVE_NEXT_DAY.md`.
+
 ## Remainder: edit and delete existing bookings
 
 This is a separate structural-mutation slice after SPEC-31. Date grouping and
