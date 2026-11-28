@@ -161,6 +161,18 @@ stay choice; empty and over-limit pastes refused with no network call;
 raw paste absent from every request and log; unimported list shown with
 reasons and a copy action.
 
+## 7a. Slice 1c: short-line format (owner decision 2026-11-29)
+
+A Gemini itinerary pasted on the phone kept 1 of about 26 lines: sentence
+lines exceed the 8-word name limit, slot labels were not read, and
+`Check out early` was filed as a booking line. Owner chose to keep the
+deterministic on-device parser and ask for one short stop per line
+(`Morning: Mercury's Restaurant`). Slice 1c strips a leading slot label and
+uses it as the slot hint (Evening maps to dinner; compound labels are not
+guessed), and counts check-in/check-out words as booking lines only with a
+time, date or code. Sentence names and server-side structuring stay out.
+Brief: `docs/briefs/GENIE_SPEC58C_PLAN_SHORT_LINES.md`.
+
 ## 8. Non-goals
 
 LLM parsing or LLM-written schedules; long-tail or OSM places; any
