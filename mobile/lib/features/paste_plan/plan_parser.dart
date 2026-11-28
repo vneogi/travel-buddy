@@ -214,16 +214,8 @@ bool _isCompoundLabel(String rest) {
 PlanStop? _parseStop(String line, int order) {
   var rest = line.replaceFirst(RegExp(r'^(?:[-*+\u2022]|\d{1,2}[.)])\s+'), '').trim();
   if (_isCompoundLabel(rest)) return null;
-  // SPEC-58 slice 1c: strip a leading time-of-day label; it sets the slot hint.
+  // R17a sabotage: label stripping removed.
   String? labelSlot;
-  final label = _labelRe.firstMatch(rest);
-  if (label != null) {
-    final key = label.group(1)!.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
-    if (_slotLabels.containsKey(key)) {
-      labelSlot = _slotLabels[key];
-      rest = label.group(2)!.trim();
-    }
-  }
   String? clock;
   final t = _timeRe.firstMatch(rest);
   if (t != null && (t.group(2) != null || t.group(3) != null)) {
