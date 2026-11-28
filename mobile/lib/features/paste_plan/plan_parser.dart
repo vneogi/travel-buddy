@@ -141,6 +141,8 @@ bool _hasDate(String lower) =>
 bool looksLikeBooking(String line) {
   final lower = line.toLowerCase();
   if (_bookingWords.any(lower.contains)) return true;
+  // R17b sabotage: check-in/out words unconditional again.
+  if (_conditionalBookingWords.any(lower.contains)) return true;
   if (_conditionalBookingWords.any(lower.contains) &&
       (_hasClockTime(line) || _hasDate(lower) || RegExp(r'[A-Z]{2}\d{2,4}').hasMatch(line))) {
     return true;
