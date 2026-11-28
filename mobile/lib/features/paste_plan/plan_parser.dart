@@ -16,10 +16,27 @@ const _weekdays = <String>{
   'mon', 'tue', 'tues', 'wed', 'thu', 'thur', 'thurs', 'fri', 'sat', 'sun',
 };
 
-const _bookingWords = <String>[
-  'confirmation', 'reservation', 'check-in', 'check in', 'checkin',
-  'check-out', 'check out', 'checkout', 'booking ref',
+// Always a booking line.
+const _bookingWords = <String>['confirmation', 'reservation'];
+
+// SPEC-58 slice 1c: a booking line only with a clock time, a date or a
+// confirmation-style code on the same line ("Check out early..." is a stop).
+const _conditionalBookingWords = <String>[
+  'check-in', 'check in', 'checkin', 'check-out', 'check out', 'checkout', 'booking ref',
 ];
+
+/// SPEC-58 slice 1c: time-of-day labels and the slot hint each one gives.
+const _slotLabels = <String, String>{
+  'morning': 'morning_tour',
+  'lunch': 'lunch',
+  'afternoon': 'afternoon_evening_tour',
+  'late afternoon': 'afternoon_evening_tour',
+  'dinner': 'dinner',
+  'evening': 'dinner',
+};
+
+const _monthWords =
+    r'(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 
 /// Client-side slot hint; mirrors the server's slot_from_time windows.
 String slotForClockTime(int hour, int minute) {
@@ -35,12 +52,21 @@ class PlanStop {
   final String? clockTime; // 24h HH:MM; a hint only
   final String? note;
   final int order; // position in the paste
+  /// Slot from a leading time-of-day label (internal; not a wire field).
+  final String? labelSlot;
 
-  const PlanStop({required this.name, this.clockTime, this.note, required this.order});
+  const PlanStop({
+    required this.name,
+    this.clockTime,
+    this.note,
+    required this.order,
+    this.labelSlot,
+  });
 
+  /// A clock time wins; otherwise the label's slot.
   String? get slotHint {
     final t = clockTime;
-    if (t == null) return null;
+    if (t == null) return labelSlot;
     final parts = t.split(':');
     return slotForClockTime(int.parse(parts[0]), int.parse(parts[1]));
   }
@@ -103,9 +129,22 @@ String isoDate(DateTime d) =>
 bool _inSpan(DateTime d, DateTime start, DateTime end) =>
     !d.isBefore(start) && !d.isAfter(end);
 
+bool _hasClockTime(String line) =>
+    RegExp(r'\b\d{1,2}[:.]\d{2}\b').hasMatch(line) ||
+    RegExp(r'\b\d{1,2}\s*(?:am|pm|a\.m\.|p\.m\.)', caseSensitive: false).hasMatch(line);
+
+bool _hasDate(String lower) =>
+    RegExp(r'\b\d{4}-\d{2}-\d{2}\b').hasMatch(lower) ||
+    RegExp('\\b\\d{1,2}(?:st|nd|rd|th)?\\s+' + _monthWords + '\\b').hasMatch(lower) ||
+    RegExp('\\b' + _monthWords + '\\s+\\d{1,2}(?:st|nd|rd|th)?\\b').hasMatch(lower);
+
 bool looksLikeBooking(String line) {
   final lower = line.toLowerCase();
   if (_bookingWords.any(lower.contains)) return true;
+  if (_conditionalBookingWords.any(lower.contains) &&
+      (_hasClockTime(line) || _hasDate(lower) || RegExp(r'[A-Z]{2}\d{2,4}').hasMatch(line))) {
+    return true;
+  }
   for (final m in RegExp(r'\b([A-Z]{2})\s?\d{2,4}\b').allMatches(line)) {
     final code = m.group(1)!;
     if (code != 'AM' && code != 'PM') return true;
@@ -155,8 +194,36 @@ final _timeRe = RegExp(
   caseSensitive: false,
 );
 
+final _labelRe = RegExp(r'^([A-Za-z][A-Za-z /&+,]*?)\s*:\s*(.*)$');
+
+/// A label made of two or more time-of-day words ("Morning/Afternoon",
+/// "Morning & Afternoon"): never guess a slot.
+bool _isCompoundLabel(String rest) {
+  final m = _labelRe.firstMatch(rest);
+  if (m == null) return false;
+  final parts = m
+      .group(1)!
+      .toLowerCase()
+      .split(RegExp(r'\s*(?:/|&|\+|,|\band\b)\s*'))
+      .map((p) => p.trim().replaceAll(RegExp(r'\s+'), ' '))
+      .where((p) => p.isNotEmpty)
+      .toList();
+  return parts.length >= 2 && parts.every(_slotLabels.containsKey);
+}
+
 PlanStop? _parseStop(String line, int order) {
   var rest = line.replaceFirst(RegExp(r'^(?:[-*+\u2022]|\d{1,2}[.)])\s+'), '').trim();
+  if (_isCompoundLabel(rest)) return null;
+  // SPEC-58 slice 1c: strip a leading time-of-day label; it sets the slot hint.
+  String? labelSlot;
+  final label = _labelRe.firstMatch(rest);
+  if (label != null) {
+    final key = label.group(1)!.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    if (_slotLabels.containsKey(key)) {
+      labelSlot = _slotLabels[key];
+      rest = label.group(2)!.trim();
+    }
+  }
   String? clock;
   final t = _timeRe.firstMatch(rest);
   if (t != null && (t.group(2) != null || t.group(3) != null)) {
@@ -196,7 +263,7 @@ PlanStop? _parseStop(String line, int order) {
       name.endsWith('!')) {
     return null;
   }
-  return PlanStop(name: name, clockTime: clock, note: note, order: order);
+  return PlanStop(name: name, clockTime: clock, note: note, order: order, labelSlot: labelSlot);
 }
 
 /// Parse a pasted plan for a trip from [startDate] to [endDate] (ISO dates).
