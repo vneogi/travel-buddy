@@ -167,8 +167,19 @@ def test_edit_path_makes_no_network_call(client, catalog, monkeypatch):
     def _blocked(*args, **kwargs):
         raise AssertionError("network access attempted")
 
+    # Windows asyncio builds its event-loop self-pipe with a loopback connect
+    # (socket.socketpair fallback). Allow loopback only; any other address is
+    # still refused, so the no-network-call proof is unchanged.
+    real_connect = socket.socket.connect
+
+    def _guarded_connect(self, address):
+        host = address[0] if isinstance(address, tuple) else address
+        if host in ("127.0.0.1", "::1", "localhost"):
+            return real_connect(self, address)
+        raise AssertionError("network access attempted")
+
     monkeypatch.setattr(socket, "create_connection", _blocked)
     monkeypatch.setattr(socket, "getaddrinfo", _blocked)
-    monkeypatch.setattr(socket.socket, "connect", _blocked)
+    monkeypatch.setattr(socket.socket, "connect", _guarded_connect)
     edited = _rename(client, "hcm-8", trip_id, hotel["node_id"], "New Lodge")
     assert _coords(edited) == (NEW_ROW["lat"], NEW_ROW["lng"])
