@@ -249,6 +249,12 @@ class ItineraryController extends StateNotifier<ItineraryState> {
     } on RerouteLimitException {
       state = state.copyWith(processing: false, rerouteLimitHit: true);
       return null;
+    } on ReflowPlanChangedException catch (error) {
+      // SPEC-10 move_next_day: show the copy, then refresh the trip.
+      state = state.copyWith(processing: false, banner: error.message);
+      await load();
+      if (mounted) state = state.copyWith(banner: error.message);
+      return null;
     } catch (error) {
       state = state.copyWith(
         processing: false,

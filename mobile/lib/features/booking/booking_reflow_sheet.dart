@@ -26,7 +26,39 @@ const _intentLabels = <String, String>{
   'restore_evening': 'Show and dinner',
   'restore_morning': 'Keep the morning',
   'keep_open': 'Keep it open',
+  'move_next_day': 'Move to the next day',
 };
+
+/// Mirror of move_service.REFUSAL_COPY for the codes a move chain can return.
+const kMoveRefusalCopy = <String, String>{
+  'outside_span': 'That date is outside this trip.',
+  'cross_city_date': 'That date is in a different city. Moves stay in the same city.',
+  'slot_occupied': 'That slot already has an activity. Nothing was moved.',
+  'closed_hours': "It isn't open long enough in that slot. Nothing was moved.",
+  'neighbour_unreachable': "There isn't enough time to get there around the other stops that day.",
+  'next_lock_unreachable': 'Moving it there would put your next booking at risk. Nothing was moved.',
+  'slot_type_mismatch': 'Food stops go in lunch or dinner; sights go in morning or afternoon.',
+  'unknown_venue_type': "I can't tell which slots this activity fits, so nothing was moved.",
+  'window_node': 'This excursion covers a whole window. Remove it and add it again to change it.',
+  'whole_day_excursion': 'Whole-day excursions cannot be moved yet.',
+  'locked_target': 'Locked bookings cannot be moved.',
+  'not_movable_status': 'Completed or skipped activities cannot be moved.',
+};
+const kMoveRefusalFallback = "It doesn't fit on later days.";
+
+/// Reason copy for a skipped plan entry.
+String moveRefusalCopy(String? code) => kMoveRefusalCopy[code] ?? kMoveRefusalFallback;
+
+/// The only builder of confirm_booking_reflow preferences. move_next_day also
+/// sends the reviewed plan as {node_id, to_date, outcome} entries.
+Map<String, dynamic> bookingReflowConfirmPreferences(BookingReflow reflow, String intent) => {
+      'intent': intent,
+      if (intent == 'move_next_day')
+        'expected_plan': [
+          for (final e in reflow.movePlan)
+            {'node_id': e.nodeId, 'to_date': e.toDate, 'outcome': e.outcome},
+        ],
+    };
 
 /// Day kind for intent scoping (mirrors services/booking_reflow.py).
 enum ReflowDayKind { arrival, morning, other }
@@ -160,8 +192,66 @@ class _BookingReflowSheetState extends State<BookingReflowSheet> {
     if (mounted) Navigator.of(context).pop();
   }
 
+  String _nameOf(String nodeId) =>
+      widget.nodes.where((n) => n.nodeId == nodeId).firstOrNull?.venueName ?? 'A stop';
+
+  /// Plan entries for move_next_day: primary entries (squeezed stops) first,
+  /// bumped holders under "Also moves".
+  List<Widget> _planSection() {
+    final extras = {
+      for (final day in widget.reflow.days)
+        for (final id in day.extraNodeIds) '${day.localDate}|$id',
+    };
+    final primary = <BookingReflowMove>[];
+    final also = <BookingReflowMove>[];
+    for (final e in widget.reflow.movePlan) {
+      (extras.contains('${e.fromDate}|${e.nodeId}') ? primary : also).add(e);
+    }
+    Widget entry(BookingReflowMove e) {
+      final name = _nameOf(e.nodeId);
+      if (e.isMove) {
+        return Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.xs),
+          child: Text(
+            '$name: ${e.fromDate} to ${e.toDate}, ${_slotLabels[e.slot] ?? e.slot}',
+            key: Key('booking_reflow_move_${e.nodeId}'),
+            style: AppTypography.body,
+          ),
+        );
+      }
+      return Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.xs),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              "$name: can't move, will be skipped",
+              key: Key('booking_reflow_plan_skip_${e.nodeId}'),
+              style: AppTypography.body,
+            ),
+            Text(
+              moveRefusalCopy(e.reason),
+              key: Key('booking_reflow_plan_reason_${e.nodeId}'),
+              style: AppTypography.caption,
+            ),
+          ],
+        ),
+      );
+    }
+
+    return [
+      for (final e in primary) entry(e),
+      if (also.isNotEmpty) ...[
+        const SizedBox(height: AppSpacing.sm),
+        Text('Also moves', key: const Key('booking_reflow_also_moves'), style: AppTypography.label),
+        for (final e in also) entry(e),
+      ],
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
+    final showPlan = _intent == 'move_next_day' && widget.reflow.movePlan.isNotEmpty;
     final skip = reflowWouldSkip(widget.reflow, widget.nodes, _intent);
     return SafeArea(
       child: Padding(
@@ -192,19 +282,24 @@ class _BookingReflowSheetState extends State<BookingReflowSheet> {
                 ],
               ),
               const SizedBox(height: AppSpacing.base),
-              Text(
-                skip.isEmpty ? 'Nothing would be skipped' : 'Would be skipped',
-                style: AppTypography.label,
-              ),
-              for (final node in skip)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.xs),
-                  child: Text(
-                    node.venueName,
-                    key: Key('booking_reflow_skip_${node.nodeId}'),
-                    style: AppTypography.body,
-                  ),
+              if (showPlan) ...[
+                Text('The plan', style: AppTypography.label),
+                ..._planSection(),
+              ] else ...[
+                Text(
+                  skip.isEmpty ? 'Nothing would be skipped' : 'Would be skipped',
+                  style: AppTypography.label,
                 ),
+                for (final node in skip)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Text(
+                      node.venueName,
+                      key: Key('booking_reflow_skip_${node.nodeId}'),
+                      style: AppTypography.body,
+                    ),
+                  ),
+              ],
               const SizedBox(height: AppSpacing.lg),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,

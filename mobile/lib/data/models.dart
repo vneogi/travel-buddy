@@ -772,6 +772,36 @@ class BookingReflowDay {
       );
 }
 
+/// SPEC-10 move_next_day: one plan entry (ids and dates only, no names).
+class BookingReflowMove {
+  final String nodeId;
+  final String fromDate; // YYYY-MM-DD
+  final String? toDate; // null when outcome is "skip"
+  final String slot;
+  final String outcome; // "move" | "skip"
+  final String? reason; // move refusal code when "skip"
+
+  const BookingReflowMove({
+    required this.nodeId,
+    required this.fromDate,
+    this.toDate,
+    required this.slot,
+    required this.outcome,
+    this.reason,
+  });
+
+  bool get isMove => outcome == 'move';
+
+  factory BookingReflowMove.fromJson(Map<String, dynamic> j) => BookingReflowMove(
+        nodeId: j['node_id'] as String? ?? '',
+        fromDate: j['from_date'] as String? ?? '',
+        toDate: j['to_date'] as String?,
+        slot: j['slot'] as String? ?? '',
+        outcome: j['outcome'] as String? ?? '',
+        reason: j['reason'] as String?,
+      );
+}
+
 /// SPEC-10 HITL reflow proposal returned after add/edit booking. Mirrors the
 /// server DTO 1:1; nothing is skipped until confirm_booking_reflow.
 class BookingReflow {
@@ -779,12 +809,15 @@ class BookingReflow {
   final List<String> intents;
   final String defaultIntent;
   final List<BookingReflowDay> days;
+  /// Present only when move_next_day is offered (empty otherwise).
+  final List<BookingReflowMove> movePlan;
 
   const BookingReflow({
     required this.bookingNodeId,
     required this.intents,
     required this.defaultIntent,
     required this.days,
+    this.movePlan = const [],
   });
 
   factory BookingReflow.fromJson(Map<String, dynamic> j) => BookingReflow(
@@ -793,6 +826,9 @@ class BookingReflow {
         defaultIntent: j['default_intent'] as String? ?? 'conservative',
         days: ((j['days'] as List?) ?? const [])
             .map((d) => BookingReflowDay.fromJson((d as Map).cast<String, dynamic>()))
+            .toList(),
+        movePlan: ((j['move_plan'] as List?) ?? const [])
+            .map((m) => BookingReflowMove.fromJson((m as Map).cast<String, dynamic>()))
             .toList(),
       );
 }
