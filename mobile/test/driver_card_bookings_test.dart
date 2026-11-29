@@ -129,21 +129,23 @@ void main() {
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfi;
 
-  testWidgets('DC1 flight, train and ferry booking menus do not list Driver card', (tester) async {
-    for (final type in ['flight', 'train', 'ferry']) {
+  // One testWidgets per type: a menu opened in one case never leaks into the next.
+  for (final type in ['flight', 'train', 'ferry']) {
+    testWidgets('DC1 $type booking menu does not list Driver card', (tester) async {
       await _pumpCard(tester, _node('b-$type', bookingType: type));
       await _openMenu(tester);
-      expect(find.text('Driver card'), findsNothing, reason: type);
-    }
-  });
+      expect(find.text('Driver card'), findsNothing);
+    });
+  }
 
-  testWidgets('DC2 hotel and tour booking menus list Driver card', (tester) async {
-    for (final type in ['hotel', 'tour']) {
+  for (final type in ['hotel', 'tour']) {
+    testWidgets('DC2 $type booking menu lists Driver card', (tester) async {
       await _pumpCard(tester, _node('b-$type', bookingType: type));
       await _openMenu(tester);
-      expect(find.text('Driver card'), findsOneWidget, reason: type);
-    }
-  });
+      expect(find.byTooltip('More actions'), findsOneWidget);
+      expect(find.text('Driver card'), findsOneWidget);
+    });
+  }
 
   testWidgets('DC3 a non-booking node menu lists Driver card', (tester) async {
     await _pumpCard(tester, _node('a1', nodeKind: 'activity'));

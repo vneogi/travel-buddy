@@ -329,8 +329,7 @@ void main() {
         _node('f-laos', start: _flightStart, bookingType: 'flight', geoRegion: 'vientiane_laos');
     await tester.pumpWidget(cardApp(laosFlight));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('More actions'));
-    await tester.pumpAndSettle();
-    expect(find.text('Arrival armor'), findsNothing);
+    // A flight outside a mapped hub region now has no menu items (no Driver card).
+    expect(find.byTooltip('More actions'), findsNothing);
   });
 }
