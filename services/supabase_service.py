@@ -403,6 +403,57 @@ class SupabaseService:
             return TripState(**result.data[0]["state_json"])
         return None
 
+    def delete_trip(self, user_id: str, trip_id: str) -> bool:
+        """Delete one owned trip and its rows. False when missing or not owned."""
+        from services.trip_delete import run_trip_delete
+
+        return run_trip_delete(self._trip_owner, self._delete_trip_rows, user_id, trip_id)
+
+    def _trip_owner(self, trip_id: str) -> Optional[str]:
+        # trip_states.trip_id is uuid: a non-uuid id is simply not found.
+        try:
+            uuid.UUID(str(trip_id))
+        except ValueError:
+            return None
+        result = (
+            self.client.table("trip_states")
+            .select("user_id")
+            .eq("trip_id", str(trip_id))
+            .limit(1)
+            .execute()
+        )
+        rows = result.data or []
+        return str(rows[0]["user_id"]) if rows and rows[0].get("user_id") is not None else None
+
+    def _delete_trip_rows(self, table: str, user_id: str, trip_id: str) -> int:
+        """Delete one table's rows for one trip (only rows that still exist)."""
+        tid = str(trip_id)
+        if table == "party_member":
+            # trip_party.trip_id is text; compare as text.
+            parties = (
+                self.client.table("trip_party").select("party_id").eq("trip_id", tid).execute()
+            )
+            party_ids = sorted(
+                {str(r["party_id"]) for r in (parties.data or []) if r.get("party_id")}
+            )
+            if not party_ids:
+                return 0
+            result = self.client.table("party_member").delete().in_("party_id", party_ids).execute()
+            return len(result.data or [])
+        if table in ("trip_party", "trip_edge", "trip_node", "trip_command"):
+            result = self.client.table(table).delete().eq("trip_id", tid).execute()
+            return len(result.data or [])
+        if table in ("signal", "event_log", "trip_states"):
+            result = (
+                self.client.table(table)
+                .delete()
+                .eq("trip_id", tid)
+                .eq("user_id", str(user_id))
+                .execute()
+            )
+            return len(result.data or [])
+        raise ValueError("unknown trip delete table")
+
     def get_active_trips(self, user_id: str) -> List[TripState]:
         """Get all active trips for a user."""
         result = (

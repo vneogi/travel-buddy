@@ -351,6 +351,69 @@ class DatabaseService:
         """Get all active trips for a user."""
         return [TripState(**t) for t in self._trips.values() if t["user_id"] == user_id]
 
+    def delete_trip(self, user_id: str, trip_id: str) -> bool:
+        """Delete one owned trip and its rows. False when missing or not owned."""
+        from services.trip_delete import run_trip_delete
+
+        return run_trip_delete(self._trip_owner, self._delete_trip_rows, user_id, trip_id)
+
+    def _trip_owner(self, trip_id: str) -> Optional[str]:
+        trip = self._trips.get(trip_id)
+        return trip.get("user_id") if trip else None
+
+    def _delete_trip_rows(self, table: str, user_id: str, trip_id: str) -> int:
+        """Delete one table's rows for one trip. Party members live inside the
+        party row in this backend, so party_member clears that row's members."""
+        if table == "party_member":
+            party = self._parties.get(trip_id)
+            if not party:
+                return 0
+            removed = len(party.get("members") or [])
+            party["members"] = []
+            return removed
+        if table == "trip_party":
+            return 1 if self._parties.pop(trip_id, None) is not None else 0
+        if table == "trip_edge":
+            return len(self._trip_edges.pop(trip_id, []) or [])
+        if table == "trip_node":
+            return len(self._trip_nodes.pop(trip_id, []) or [])
+        if table == "trip_command":
+            with self._trip_command_lock:
+                keys = [
+                    k
+                    for k, row in self._trip_commands.items()
+                    if k[0] == user_id
+                    and ((row.get("outcome") or {}).get("trip_state") or {}).get("trip_id")
+                    == trip_id
+                ]
+                for k in keys:
+                    del self._trip_commands[k]
+            return len(keys)
+        if table == "signal":
+            keys = [
+                k
+                for k, row in self._signals.items()
+                if row.get("trip_id") == trip_id and row.get("user_id") == user_id
+            ]
+            for k in keys:
+                del self._signals[k]
+            return len(keys)
+        if table == "event_log":
+            before = len(self._event_log)
+            self._event_log = [
+                e
+                for e in self._event_log
+                if not (e.get("trip_id") == trip_id and e.get("user_id") == user_id)
+            ]
+            return before - len(self._event_log)
+        if table == "trip_states":
+            trip = self._trips.get(trip_id)
+            if trip and trip.get("user_id") == user_id:
+                del self._trips[trip_id]
+                return 1
+            return 0
+        raise ValueError("unknown trip delete table")
+
     # =========================================================================
     # Itinerary Normalisation (SPEC-16)
     # =========================================================================

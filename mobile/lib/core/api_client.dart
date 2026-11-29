@@ -44,6 +44,9 @@ class ApiClient {
   Future<dynamic> post(String path, {Object? body}) =>
       _wrap(() => dio.post(path, data: body));
 
+  /// Single-trip delete (and any future DELETE route); same error mapping.
+  Future<dynamic> delete(String path) => _wrap(() => dio.delete(path));
+
   Future<dynamic> _wrap(Future<Response<dynamic>> Function() call) async {
     try {
       final res = await call();

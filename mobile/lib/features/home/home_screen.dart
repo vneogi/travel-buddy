@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/api_exception.dart';
+import '../../core/connectivity_helper.dart';
 import '../../core/providers.dart';
 import '../../routing/trip_route_auth.dart';
 import '../../core/destination_tz.dart';
@@ -13,8 +14,39 @@ import '../../widgets/error_view.dart';
 import 'home_controller.dart';
 import '../../widgets/corridor_date_form.dart';
 
+const String kDeleteTripTitle = 'Delete this trip?';
+const String kDeleteTripBody =
+    "This removes its plan, bookings and chat history from this phone and our server. This can't be undone.";
+const String kDeleteTripOffline = 'Connect to the internet to delete a trip.';
+const String kDeleteTripFailed = "Couldn't delete the trip. Try again.";
+
+/// SPEC-43 single-trip delete: the confirm dialog. True only on Delete.
+Future<bool?> confirmDeleteTrip(BuildContext context) => showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text(kDeleteTripTitle),
+        content: const Text(kDeleteTripBody),
+        actions: [
+          TextButton(
+            key: const Key('delete_trip_keep'),
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Keep'),
+          ),
+          TextButton(
+            key: const Key('delete_trip_confirm'),
+            style: TextButton.styleFrom(foregroundColor: Theme.of(ctx).colorScheme.error),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({super.key});
+  /// Tests inject connectivity; production checks the device.
+  final ConnectivityHelper? connectivityOverride;
+
+  const HomeScreen({super.key, this.connectivityOverride});
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -23,6 +55,38 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _creating = false;
   bool _formOpen = false;
+
+  /// SPEC-43 single-trip delete from the Home list.
+  Future<void> _deleteTrip(TripSummary trip) async {
+    final bool? confirmed = await confirmDeleteTrip(context);
+    if (confirmed != true || !mounted) return;
+    // Capture before any await (Riverpod and context locals).
+    final repo = ref.read(tripRepoProvider);
+    final database = ref.read(offlineDatabaseProvider);
+    final scope = ref.read(identityCacheScopeProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.maybeOf(context);
+    final connectivity = widget.connectivityOverride ?? ConnectivityHelper();
+    if (!await connectivity.checkConnectivity()) {
+      messenger.showSnackBar(const SnackBar(content: Text(kDeleteTripOffline)));
+      return;
+    }
+    try {
+      await repo.deleteTrip(trip.tripId);
+    } on ApiException {
+      messenger.showSnackBar(const SnackBar(content: Text(kDeleteTripFailed)));
+      return;
+    }
+    // The server trip is gone (204 or 404): clear this identity's local copy.
+    await database.deleteLocalTripData(identityScope: scope, tripId: trip.tripId);
+    await database.deleteAskHistoryForTrip(identityScope: scope, tripId: trip.tripId);
+    if (!mounted) return;
+    final path = router?.routerDelegate.currentConfiguration.uri.path;
+    if (router != null && path != null && path.startsWith('/trip/${trip.tripId}')) {
+      router.go('/');
+    }
+    ref.invalidate(homeSnapshotProvider);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +138,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: AppSpacing.base),
               if (snapshot.fromCache)
                 _OfflineHomeNotice(cachedAt: snapshot.cachedAt),
-              _TripList(trips: snapshot.trips),
+              _TripList(trips: snapshot.trips, onDelete: _deleteTrip),
             ],
           ),
         ),
@@ -305,7 +369,8 @@ class _FeaturedTripCard extends StatelessWidget {
 
 class _TripList extends StatelessWidget {
   final List<TripSummary> trips;
-  const _TripList({required this.trips});
+  final void Function(TripSummary trip) onDelete;
+  const _TripList({required this.trips, required this.onDelete});
 
   @override
   Widget build(BuildContext context) {
@@ -345,6 +410,18 @@ class _TripList extends StatelessWidget {
                   tooltip: 'Ask about this trip',
                   onPressed: () => context.push('/trip/${trip.tripId}/chat'),
                   icon: const Icon(Icons.chat_bubble_outline),
+                ),
+                PopupMenuButton<String>(
+                  key: Key('trip_menu_${trip.tripId}'),
+                  tooltip: 'More',
+                  onSelected: (_) => onDelete(trip),
+                  itemBuilder: (_) => [
+                    PopupMenuItem<String>(
+                      key: Key('trip_delete_${trip.tripId}'),
+                      value: 'delete',
+                      child: const Text('Delete trip'),
+                    ),
+                  ],
                 ),
                 const Icon(Icons.chevron_right),
               ],

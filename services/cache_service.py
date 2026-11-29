@@ -257,6 +257,21 @@ class SemanticCacheService:
         self._cache = [e for e in self._cache if e.identity_scope != scope]
         return before_count - len(self._cache)
 
+    def clear_trip(self, identity_scope: str, trip_id: str) -> int:
+        """Single-trip delete: drop entries for one trip of one identity scope.
+
+        An unusable scope or a blank trip id removes nothing; this never
+        falls back to clear_identity or clear_all. Nothing is logged.
+        """
+        scope = normalize_identity_scope(identity_scope)
+        if scope is None or not trip_id:
+            return 0
+        before_count = len(self._cache)
+        self._cache = [
+            e for e in self._cache if not (e.identity_scope == scope and e.trip_id == trip_id)
+        ]
+        return before_count - len(self._cache)
+
     def get_stats(self) -> dict:
         """Return cache performance stats."""
         return {
