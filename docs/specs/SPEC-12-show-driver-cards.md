@@ -269,3 +269,16 @@ orthographic grounds. A script guard is necessary and is not sufficient.
 - [ ] `driver_card_shown` in registry plus migration `0014`; drift guard green
 - [ ] Suite green with skip reasons named (R8); verified from `origin/main`
       (R10); R1 grep clean
+
+## Amendment 2026-11-29: bookings
+
+Owner phone test (2026-11-29): a flight booking offered "Driver card" and
+showed the venue template ("Local name not available", the food footer).
+Decisions: flight, train and ferry bookings have no Driver card (the driver
+destination for those is the arrival hub or the next hotel; SPEC-57 Arrival
+armor covers it). Hotel and tour bookings keep it. A booking's card omits the
+food footer and keeps "Venue information is an offline travel aid." Non-booking
+places are unchanged; which of them are food places is a SPEC-14 question.
+Cache entries saved before this change have no booking type and render as
+before. Flutter only, no migration. Brief:
+`docs/briefs/GENIE_DRIVER_CARD_BOOKINGS.md`.

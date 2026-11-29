@@ -54,3 +54,9 @@ Show known travel between destinations without inventing transport.
 ## Trip relevance
 
 Medium to high (the 29 Dec move).
+
+## Note 2026-11-29
+
+A `ferry` booking type is added by SPEC-10 Amendment 2026-11-29 with no
+database change, so decision 3 above still holds: a dedicated transfer type
+beyond that stays a later decision that needs the owner's Supabase go-ahead.
