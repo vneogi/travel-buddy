@@ -877,8 +877,10 @@ class _DateScopedTimeline extends StatelessWidget {
         for (final node in group.nodes) {
           items.add(_TimelineItem.card(node));
         }
-        // SPEC-42 amendment 2026-11-29: add another stop to a non-empty day.
-        items.add(_TimelineItem.addRow(group.date));
+        // R17c sabotage: no add row on a date that holds only a hotel.
+        if (group.nodes.any((n) => !(n.nodeKind == 'booking' && n.bookingType == 'hotel'))) {
+          items.add(_TimelineItem.addRow(group.date));
+        }
       }
     }
 
