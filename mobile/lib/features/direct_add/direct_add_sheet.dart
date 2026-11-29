@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/destination_tz.dart';
 import '../../data/models.dart';
 import '../../data/repositories.dart';
 import '../../theme/spacing.dart';
@@ -22,6 +23,33 @@ const _slotLabels = <String, String>{
 };
 
 String directAddSlotLabel(String slot) => _slotLabels[slot] ?? slot;
+
+/// SPEC-42 amendment 2026-11-29: slots on [date] held by a flexible stop:
+/// not locked, not a booking, not skipped, and in one of the four slots.
+Set<String> directAddOccupiedSlots(List<TripNode> nodes, DateTime date) {
+  final held = <String>{};
+  for (final n in nodes) {
+    if (n.isLocked || n.nodeKind == 'booking' || n.status == NodeStatus.skipped) continue;
+    final slot = n.slotName;
+    if (slot == null || !kDirectAddSlots.contains(slot)) continue;
+    final local = toDestinationLocal(n.scheduledStart, n.geoRegion);
+    if (local.year == date.year && local.month == date.month && local.day == date.day) {
+      held.add(slot);
+    }
+  }
+  return held;
+}
+
+const kDirectAddAllTaken =
+    'All four slots on this day are taken. Move or skip a stop to make room.';
+
+/// The line under the slot chips, or null when nothing is taken.
+String? directAddTakenCopy(Set<String> occupied) {
+  final taken = [for (final s in kDirectAddSlots) if (occupied.contains(s)) s];
+  if (taken.isEmpty) return null;
+  if (taken.length == kDirectAddSlots.length) return kDirectAddAllTaken;
+  return 'Taken: ${taken.map(directAddSlotLabel).join(', ')}.';
+}
 
 /// YYYY-MM-DD for a calendar date (no clock / timezone math).
 String directAddIsoDate(DateTime d) =>
@@ -111,12 +139,15 @@ class DirectAddSheet extends StatefulWidget {
   /// refusal can keep this sheet open. Window chips need it.
   final Future<ExcursionSubmitOutcome> Function(Map<String, dynamic> preferences)?
       submitWindow;
+  /// Slots already held on this date; shown disabled. Empty by default.
+  final Set<String> occupiedSlots;
   const DirectAddSheet({
     super.key,
     required this.tripId,
     required this.targetDate,
     required this.repo,
     this.submitWindow,
+    this.occupiedSlots = const {},
   });
 
   @override
@@ -416,20 +447,31 @@ class _DirectAddSheetState extends State<DirectAddSheet> {
             Text('Add activity', style: AppTypography.h2),
             const SizedBox(height: AppSpacing.sm),
             // SPEC-42: "No fixed time" replaces the slot chips.
-            if (!(_private && _noFixedTime))
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                for (final s in kDirectAddSlots)
-                  ChoiceChip(
-                    key: Key('direct_add_slot_$s'),
-                    label: Text(directAddSlotLabel(s)),
-                    selected: _slot == s,
-                    onSelected: (_) => _load(s),
+            if (!(_private && _noFixedTime)) ...[
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  for (final s in kDirectAddSlots)
+                    ChoiceChip(
+                      key: Key('direct_add_slot_$s'),
+                      label: Text(directAddSlotLabel(s)),
+                      selected: _slot == s,
+                      // A slot held by a stop on this day is not selectable.
+                      onSelected: widget.occupiedSlots.contains(s) ? null : (_) => _load(s),
+                    ),
+                ],
+              ),
+              if (directAddTakenCopy(widget.occupiedSlots) != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: Text(
+                    directAddTakenCopy(widget.occupiedSlots)!,
+                    key: const Key('direct_add_taken'),
+                    style: AppTypography.caption,
                   ),
-              ],
-            ),
+                ),
+            ],
             const SizedBox(height: AppSpacing.sm),
             if (_private && _slot != null) _privateForm() else ...[
             _body(),
