@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/destination_tz.dart' show toDestinationLocal;
 import '../../data/models.dart';
+import '../driver_card/driver_card_helpers.dart' show isTravelBookingType;
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 
@@ -68,8 +69,8 @@ String _dateKey(DateTime d) =>
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
 
-/// Arrival: flight/train at 14:00 or later, or the hotel check-in day at
-/// 14:00 or later. Morning: early flight/train or a listed hotel checkout.
+/// Arrival: flight/train/ferry at 14:00 or later, or the hotel check-in day at
+/// 14:00 or later. Morning: early flight/train/ferry or a listed hotel checkout.
 ReflowDayKind reflowDayKind(TripNode? booking, String localDate) {
   if (booking == null) return ReflowDayKind.other;
   final start = toDestinationLocal(booking.scheduledStart, booking.geoRegion);
@@ -80,7 +81,7 @@ ReflowDayKind reflowDayKind(TripNode? booking, String localDate) {
     }
     return ReflowDayKind.morning;
   }
-  final travel = type == 'flight' || type == 'train';
+  final travel = isTravelBookingType(type); // flight, train, ferry
   if (travel && start.hour >= 14) return ReflowDayKind.arrival;
   if (travel && start.hour < 12) return ReflowDayKind.morning;
   return ReflowDayKind.other;

@@ -19,7 +19,7 @@
       "id": "stone_town_ferry",
       "label": "Stone Town ferry terminal",
       "geo_regions": ["zanzibar_tanzania", "nungwi_tanzania"],
-      "booking_types": ["train"],
+      "booking_types": ["train", "ferry"],
       "currency": "TZS",
       "fare_band_low": null,
       "fare_band_high": null,

@@ -23,6 +23,8 @@ IconData _bookingIcon(String? bookingType) {
       return Icons.hotel;
     case 'train':
       return Icons.train;
+    case 'ferry':
+      return Icons.directions_boat;
     case 'tour':
       return Icons.explore;
     default:
@@ -39,6 +41,8 @@ String _bookingLabel(String? bookingType) {
       return 'Hotel';
     case 'train':
       return 'Train';
+    case 'ferry':
+      return 'Ferry';
     case 'tour':
       return 'Tour';
     default:
