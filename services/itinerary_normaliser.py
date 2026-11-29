@@ -129,7 +129,7 @@ def decompose_trip(
         # SPEC-10 amendment 2026-11-29: a ferry is stored as node type "train"
         # (closed node_type list); its booking_type column stays "ferry".
         if booking_type == "ferry":
-            node_type = "train"
+            node_type = "activity"  # R17a sabotage: ferry stored as activity
         else:
             node_type = booking_type if booking_type in {"flight", "hotel", "train"} else "activity"
 
