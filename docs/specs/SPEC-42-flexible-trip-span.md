@@ -322,6 +322,19 @@ Rules:
 Consequence for SPEC-58 import: a catalog item that follows a plain item in
 the same batch is refused `reachability`; a plain item may follow a plain item.
 
+## Amendment 2026-11-29: Add activity on every day
+
+Owner phone test (2026-11-29): only one activity could be added to a day.
+Cause: the Add activity action exists only on an empty day, so after the first
+add (or on a day that holds only a multi-night hotel) there is no way to add
+another. The server already accepts an add on a day with stops when the slot is
+free. Decision (owner, option A): every day section gets a trailing Add
+activity row, and the Add sheet marks the slots already taken (Morning, Lunch,
+Afternoon, Dinner; one flexible stop per slot, so up to four a day plus
+bookings). Flutter only, no migration. Several stops in the same slot is
+parked: it would change the slot rules of SPEC-41 and needs its own design
+and a Cloud Run redeploy. Brief: `docs/briefs/GENIE_ADD_ACTIVITY_ANY_DAY.md`.
+
 ## Explicit non-goals
 
 - filling every day with four activities;
