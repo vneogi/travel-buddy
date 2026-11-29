@@ -53,11 +53,7 @@ String moveRefusalCopy(String? code) => kMoveRefusalCopy[code] ?? kMoveRefusalFa
 /// sends the reviewed plan as {node_id, to_date, outcome} entries.
 Map<String, dynamic> bookingReflowConfirmPreferences(BookingReflow reflow, String intent) => {
       'intent': intent,
-      if (intent == 'move_next_day')
-        'expected_plan': [
-          for (final e in reflow.movePlan)
-            {'node_id': e.nodeId, 'to_date': e.toDate, 'outcome': e.outcome},
-        ],
+      // R17c sabotage: expected_plan omitted.
     };
 
 /// Day kind for intent scoping (mirrors services/booking_reflow.py).
