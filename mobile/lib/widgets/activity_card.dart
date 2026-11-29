@@ -537,7 +537,9 @@ class ActivityCard extends StatelessWidget {
 
     // Driver card: every node except flight, train and ferry bookings
     // (SPEC-12 amendment 2026-11-29; Arrival armor covers those).
-    if (!(node.nodeKind == 'booking' && isTravelBookingType(node.bookingType))) {
+    // R17a sabotage: Driver card for every node again (booking or not).
+    if (!(node.nodeKind == 'booking' && isTravelBookingType(node.bookingType)) ||
+        node.nodeKind == 'booking') {
       items.add(const PopupMenuItem(
         value: 'driver',
         child: ListTile(
