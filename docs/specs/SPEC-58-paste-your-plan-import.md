@@ -204,3 +204,14 @@ Signal capture for accepted and rejected matches (after SPEC-43 consent);
 model-assisted wording for messy pastes (only with a fixture pack proving
 no schedule is invented); more than four stops a day (SPEC-42); whether a
 plain row may open a map by name (owner call on what a name search reveals).
+
+## Status note 2026-11-29: import quality parked
+
+Owner phone test of slice 1c with the Gemini Zanzibar paste: 1 stop imported
+from the 5-day plan. Slice 1c works as specified (short labelled lines), but
+that paste is made of long sentence lines (more than 8 words) and compound
+labels (`Morning/Afternoon`), which are not understood by design. The owner
+parked further import work until after the Tanzania trip: it does not change
+the trip, and the capability matters for onboarding later. Not scheduled; any
+future slice needs a new brief (for example an assisted line-by-line review
+rather than a stricter parser).
