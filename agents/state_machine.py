@@ -64,7 +64,12 @@ from services.maps_service import maps_service
 from services.opening_hours import HoursResult as _HoursResult
 from services.transit import walking_minutes as _walking_minutes
 from services.opening_hours import hours_for_slot as _hours_for_slot
-from services.booking_reflow import apply_booking_reflow, build_booking_reflow
+from services.booking_reflow import (
+    INTENT_MOVE_NEXT_DAY,
+    apply_booking_reflow,
+    build_booking_reflow,
+    compute_move_plan,
+)
 from services.scheduler import reschedule_and_validate
 from agents.router_agent import router_agent
 from services.llm_service import llm_service
@@ -772,7 +777,11 @@ class TripStateMachine:
             state["schedule_warnings"] = result.warnings
             # SPEC-10 HITL reflow: propose thinning; nothing is skipped here.
             state["booking_reflow"] = build_booking_reflow(
-                trip_state.nodes, booking_node.node_id, trip_state.geo_region
+                trip_state.nodes,
+                booking_node.node_id,
+                trip_state.geo_region,
+                trip=trip_state,
+                db=db_service,
             )
             return state
 
@@ -938,7 +947,11 @@ class TripStateMachine:
                 state["schedule_warnings"] = result.warnings
             if time_changed:
                 state["booking_reflow"] = build_booking_reflow(
-                    trip_state.nodes, target_id, trip_state.geo_region
+                    trip_state.nodes,
+                    target_id,
+                    trip_state.geo_region,
+                    trip=trip_state,
+                    db=db_service,
                 )
             return state
 
@@ -955,6 +968,18 @@ class TripStateMachine:
         # (same status flip as unlocked cancel), then reschedules.
         if event_type == EventType.CONFIRM_BOOKING_REFLOW.value:
             intent = (state.get("preferences") or {}).get("intent")
+            if intent == INTENT_MOVE_NEXT_DAY:
+                # The router already matched expected_plan to this plan.
+                plan = compute_move_plan(trip_state, state.get("target_node_id"), db=db_service)
+                if plan is not None:
+                    entries, planned_nodes, plan_skipped = plan
+                    moved = {e["node_id"] for e in entries if e["outcome"] == "move"}
+                    result = reschedule_and_validate(
+                        list(planned_nodes), mutated_node_ids=set(plan_skipped) | moved
+                    )
+                    trip_state.nodes = result.nodes
+                    state["schedule_warnings"] = result.warnings
+                    return state
             skipped = apply_booking_reflow(
                 trip_state.nodes, state.get("target_node_id"), intent, trip_state.geo_region
             )
