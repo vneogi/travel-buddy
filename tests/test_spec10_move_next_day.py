@@ -241,11 +241,10 @@ def test_m6_booking_on_last_trip_day_is_not_offered():
 
 
 def test_m7_stale_expected_plan_is_409_and_changes_nothing(client):
-    trip = _trip(
-        [_node("e", 12, 9, "morning_tour"), _node("x", 13, 9, "morning_tour"), _flight(12)]
-    )
+    # One move, no chain, so the check does not depend on bumping.
+    trip = _trip([_node("e", 12, 9, "morning_tour"), _flight(12)])
     stale = _expected(_plan(trip))
-    stale[1]["to_date"] = "2026-10-15"
+    stale[0]["to_date"] = "2026-10-14"
     db_service.save_trip(trip)
     before = db_service.get_trip(trip.trip_id)
     r = _confirm(client, trip, "move_next_day", stale)
