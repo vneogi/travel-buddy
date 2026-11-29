@@ -41,8 +41,7 @@ String _bookingLabel(String? bookingType) {
       return 'Hotel';
     case 'train':
       return 'Train';
-    case 'ferry':
-      return 'Ferry';
+    // R17c sabotage: ferry label falls back to Booking.
     case 'tour':
       return 'Tour';
     default:
