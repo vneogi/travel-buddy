@@ -873,6 +873,8 @@ class _DateScopedTimeline extends StatelessWidget {
       items.add(_TimelineItem.header(group.date));
       if (group.nodes.isEmpty) {
         items.add(_TimelineItem.emptyDay(group.date));
+        // R17b sabotage: add row on empty dates too.
+        items.add(_TimelineItem.addRow(group.date));
       } else {
         for (final node in group.nodes) {
           items.add(_TimelineItem.card(node));
