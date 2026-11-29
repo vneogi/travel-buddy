@@ -103,16 +103,22 @@ class TestProposal:
         assert booking["node_id"] in {n["node_id"] for n in stored}
         proposal = body["booking_reflow"]
         assert proposal["booking_node_id"] == booking["node_id"]
-        assert proposal["default_intent"] == "conservative"
+        assert proposal["default_intent"] == "move_next_day"
         assert "restore_evening" in proposal["intents"] and "keep_open" in proposal["intents"]
-        assert proposal["intents"][0] == "conservative"
+        assert proposal["intents"][0] == "move_next_day"
         assert len(proposal["days"]) == 1
         only = proposal["days"][0]
         assert only["local_date"] == "2026-12-25"
         assert only["conservative_slots"] == ["dinner"]
         expected = {day[s]["node_id"] for s in ("morning_tour", "lunch", "afternoon_evening_tour")}
         assert set(only["extra_node_ids"]) == expected
-        assert set(proposal) == {"booking_node_id", "intents", "default_intent", "days"}
+        assert set(proposal) == {
+            "booking_node_id",
+            "intents",
+            "default_intent",
+            "days",
+            "move_plan",
+        }
 
     def test_reload_without_confirm_keeps_flexible_pending(self, client):
         trip_id, _booking_node, day, _body = _evening_flight(client, "hitl-2")
@@ -183,6 +189,7 @@ class TestProposal:
             d26[s]["node_id"] for s in ("lunch", "afternoon_evening_tour", "dinner")
         }
         assert proposal["intents"] == [
+            "move_next_day",
             "conservative",
             "restore_evening",
             "restore_morning",
@@ -230,7 +237,12 @@ class TestProposal:
         proposal = r.json()["booking_reflow"]
         assert [d["local_date"] for d in proposal["days"]] == ["2026-12-26"]
         assert proposal["days"][0]["conservative_slots"] == ["morning_tour"]
-        assert proposal["intents"] == ["conservative", "restore_morning", "keep_open"]
+        assert proposal["intents"] == [
+            "move_next_day",
+            "conservative",
+            "restore_morning",
+            "keep_open",
+        ]
 
 
 class TestConfirm:

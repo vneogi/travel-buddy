@@ -95,6 +95,14 @@ class ApiClient {
         );
       }
     }
+    if (code == 409 && data is Map) {
+      final detail = data['detail'];
+      if (detail is Map && detail['error'] == 'reflow_plan_changed') {
+        return ReflowPlanChangedException(
+          detail['message']?.toString() ?? 'Your trip changed. Review the new plan.',
+        );
+      }
+    }
     if (code != null && code >= 500) return const ServerException();
     if (e.type == DioExceptionType.connectionError ||
         e.type == DioExceptionType.connectionTimeout ||

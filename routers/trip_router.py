@@ -662,6 +662,21 @@ async def process_trip_event(
                     "message": "Choose one of the offered options.",
                 },
             )
+        # SPEC-10 move_next_day: recompute the plan; refuse before any write
+        # when it no longer matches what the traveller reviewed.
+        if (request.preferences or {}).get("intent") == "move_next_day":
+            from services.booking_reflow import compute_move_plan, expected_plan_matches
+
+            plan = compute_move_plan(trip, request.target_node_id, db=db_service)
+            expected = (request.preferences or {}).get("expected_plan")
+            if plan is None or not expected_plan_matches(plan[0], expected):
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail={
+                        "error": "reflow_plan_changed",
+                        "message": "Your trip changed. Review the new plan.",
+                    },
+                )
 
     if request.event_type == EventType.SWAP_ACTIVITY:
         target = next(

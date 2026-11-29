@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Literal, Optional, TypedDict
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_serializer
 
 from models.ids import generate_node_id
 
@@ -333,6 +333,19 @@ class BookingReflowDay(BaseModel):
     extra_node_ids: List[str]
 
 
+class BookingReflowMove(BaseModel):
+    """SPEC-10 move_next_day: one plan entry (no venue or node names)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    node_id: str
+    from_date: str
+    to_date: Optional[str] = None  # null when outcome is "skip"
+    slot: str
+    outcome: str  # "move" | "skip"
+    reason: Optional[str] = None  # apply_move refusal code when "skip"
+
+
 class BookingReflow(BaseModel):
     """SPEC-10 HITL reflow proposal (closed shape; persisted only on confirm)."""
 
@@ -342,6 +355,15 @@ class BookingReflow(BaseModel):
     intents: List[str]
     default_intent: str = "conservative"
     days: List[BookingReflowDay]
+    # Only when move_next_day is offered; omitted from the wire otherwise.
+    move_plan: Optional[List[BookingReflowMove]] = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_move_plan(self, handler):
+        data = handler(self)
+        if isinstance(data, dict) and data.get("move_plan") is None:
+            data.pop("move_plan", None)
+        return data
 
 
 class ExcursionReview(BaseModel):

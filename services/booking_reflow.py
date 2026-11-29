@@ -37,12 +37,16 @@ INTENT_CONSERVATIVE = "conservative"
 INTENT_RESTORE_EVENING = "restore_evening"
 INTENT_RESTORE_MORNING = "restore_morning"
 INTENT_KEEP_OPEN = "keep_open"
+INTENT_MOVE_NEXT_DAY = "move_next_day"  # SPEC-10 amendment 2026-11-29
 BOOKING_REFLOW_INTENTS = (
     INTENT_CONSERVATIVE,
     INTENT_RESTORE_EVENING,
     INTENT_RESTORE_MORNING,
     INTENT_KEEP_OPEN,
+    INTENT_MOVE_NEXT_DAY,
 )
+# A move chain never spans more trip days than this.
+_MAX_CHAIN_DAYS = 14
 
 KIND_ARRIVAL = "arrival"  # late arrival or hotel check-in at 14:00 or later
 KIND_MORNING = "morning"  # hotel checkout morning or early departure
@@ -152,6 +156,9 @@ def remaining_for(intent: str, day: ReflowDay) -> tuple:
         return tuple(s for s in SLOT_ORDER if s in wanted)
     if intent == INTENT_KEEP_OPEN:
         return ()
+    if intent == INTENT_MOVE_NEXT_DAY:
+        # Extras that cannot move fall back to the conservative skip.
+        return day.conservative
     raise ValueError("unknown booking reflow intent")
 
 
@@ -182,10 +189,171 @@ def _find_booking(nodes: List[TripNode], booking_node_id: Optional[str]) -> Opti
     return None
 
 
+def _same_city_day(trip, city: str, day: date) -> bool:
+    """apply_move's corridor rule: a day is in *city* when a node of that city
+    falls on it. A single-city trip has every span day in the same city."""
+    from services.move_service import _is_corridor, _local_date, _region
+
+    if not _is_corridor(trip):
+        return True
+    return any(_region(n, trip) == city and _local_date(n, trip) == day for n in trip.nodes)
+
+
+def _move_next_day_offered(trip, booking: TripNode, listed) -> bool:
+    """Offered only when every listed day has a following same-city trip day."""
+    from services.move_service import _region, trip_span
+
+    span = trip_span(trip)
+    if span is None or not listed:
+        return False
+    city = _region(booking, trip)
+    for day, _extra in listed:
+        following = day.local_date + timedelta(days=1)
+        if following > span[1] or not _same_city_day(trip, city, following):
+            return False
+    return True
+
+
+def _slot_rank(node: TripNode) -> int:
+    return SLOT_ORDER.index(node.slot_name) if node.slot_name in SLOT_ORDER else len(SLOT_ORDER)
+
+
+def compute_move_plan(trip, booking_node_id: str, db=None):
+    """Deterministic move_next_day plan, dry run on a deep copy.
+
+    Returns (entries, nodes, skipped_ids) or None when the intent is not
+    offered. Each extra node E (listed day ascending, then SLOT_ORDER) targets
+    the same slot on the next day; a holder there is bumped one more day,
+    until a free day. The chain is applied from the free end backwards, every
+    step through move_service.apply_move. Any refusal, the trip end or another
+    city makes E a skip (conservative) and nothing in its chain moves.
+    """
+    from services.move_service import MOVE_MODE, _local_date, _region, apply_move, trip_span
+
+    booking = _find_booking(trip.nodes, booking_node_id)
+    if booking is None or booking.status == NodeStatus.SKIPPED:
+        return None
+    listed = _listed_days(booking, trip.nodes, trip.geo_region)
+    if not _move_next_day_offered(trip, booking, listed):
+        return None
+    span_end = trip_span(trip)[1]
+    ordered = [
+        (day.local_date, node)
+        for day, extra in sorted(listed, key=lambda pair: pair[0].local_date)
+        for node in sorted(extra, key=_slot_rank)
+    ]
+    work = trip.model_copy(deep=True)
+    entries: List[Dict] = []
+    handled: set = set()
+    skipped: List[str] = []
+    for start_day, extra in ordered:
+        if extra.node_id in handled:
+            continue
+        handled.add(extra.node_id)
+        first = next(n for n in work.nodes if n.node_id == extra.node_id)
+        slot = first.slot_name
+        city = _region(first, work)
+        chain = [first]
+        reason = None
+        target_day = start_day + timedelta(days=1)
+        while True:
+            if len(chain) > _MAX_CHAIN_DAYS or target_day > span_end:
+                reason = "outside_span"
+                break
+            if not _same_city_day(work, city, target_day):
+                reason = "cross_city_date"
+                break
+            in_chain = {c.node_id for c in chain}
+            holder = next(
+                (
+                    n
+                    for n in work.nodes
+                    if _is_flexible(n)
+                    and n.slot_name == slot
+                    and n.node_id not in in_chain
+                    and _region(n, work) == city
+                    and _local_date(n, work) == target_day
+                ),
+                None,
+            )
+            if holder is None:
+                break
+            chain.append(holder)
+            target_day += timedelta(days=1)
+        trial = work
+        if reason is None:
+            for i in range(len(chain) - 1, -1, -1):
+                outcome = apply_move(
+                    trial,
+                    chain[i].node_id,
+                    {
+                        "mode": MOVE_MODE,
+                        "target_date": (start_day + timedelta(days=i + 1)).isoformat(),
+                        "target_slot": slot,
+                    },
+                    db=db,
+                )
+                if not outcome.ok:
+                    reason = outcome.code
+                    break
+                trial = trial.model_copy(update={"nodes": outcome.nodes})
+        if reason is None:
+            work = trial
+            for i, node in enumerate(chain):
+                handled.add(node.node_id)
+                entries.append(
+                    {
+                        "node_id": node.node_id,
+                        "from_date": (start_day + timedelta(days=i)).isoformat(),
+                        "to_date": (start_day + timedelta(days=i + 1)).isoformat(),
+                        "slot": slot,
+                        "outcome": "move",
+                        "reason": None,
+                    }
+                )
+        else:
+            skipped.append(first.node_id)
+            entries.append(
+                {
+                    "node_id": first.node_id,
+                    "from_date": start_day.isoformat(),
+                    "to_date": None,
+                    "slot": slot,
+                    "outcome": "skip",
+                    "reason": reason,
+                }
+            )
+    for node in work.nodes:
+        if node.node_id in skipped:
+            node.status = NodeStatus.SKIPPED
+    return entries, list(work.nodes), skipped
+
+
+def move_plan_signature(entries) -> List[tuple]:
+    """Comparable form of a plan: (node_id, to_date, outcome) in plan order."""
+    return [(e.get("node_id"), e.get("to_date"), e.get("outcome")) for e in entries]
+
+
+def expected_plan_matches(entries, expected) -> bool:
+    """True when the client's expected_plan equals the recomputed plan."""
+    if not isinstance(expected, list) or not all(isinstance(e, dict) for e in expected):
+        return False
+    return move_plan_signature(entries) == move_plan_signature(expected)
+
+
 def build_booking_reflow(
-    nodes: List[TripNode], booking_node_id: str, trip_region: Optional[str]
+    nodes: List[TripNode],
+    booking_node_id: str,
+    trip_region: Optional[str],
+    *,
+    trip=None,
+    db=None,
 ) -> Optional[Dict]:
-    """Proposal DTO for this booking, or None when no flexible node is squeezed."""
+    """Proposal DTO for this booking, or None when no flexible node is squeezed.
+
+    With *trip* (and *db* for venue profiles) the proposal also offers
+    move_next_day, first and as the default, when it applies.
+    """
     booking = _find_booking(nodes, booking_node_id)
     if booking is None or booking.status == NodeStatus.SKIPPED:
         return None
@@ -199,7 +367,7 @@ def build_booking_reflow(
     if KIND_MORNING in kinds:
         intents.append(INTENT_RESTORE_MORNING)
     intents.append(INTENT_KEEP_OPEN)
-    return {
+    proposal = {
         "booking_node_id": booking.node_id,
         "intents": intents,
         "default_intent": INTENT_CONSERVATIVE,
@@ -212,6 +380,15 @@ def build_booking_reflow(
             for day, extra in listed
         ],
     }
+    if trip is not None:
+        plan = compute_move_plan(
+            trip.model_copy(update={"nodes": list(nodes)}), booking.node_id, db
+        )
+        if plan is not None:
+            proposal["intents"] = [INTENT_MOVE_NEXT_DAY] + intents
+            proposal["default_intent"] = INTENT_MOVE_NEXT_DAY
+            proposal["move_plan"] = plan[0]
+    return proposal
 
 
 def apply_booking_reflow(

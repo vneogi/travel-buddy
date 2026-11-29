@@ -433,7 +433,7 @@ class _AddBookingSheetState extends ConsumerState<AddBookingSheet> {
                 type: EventType.confirmBookingReflow,
                 message: 'Adjust this day',
                 targetNodeId: reflow.bookingNodeId,
-                preferences: {'intent': intent},
+                preferences: bookingReflowConfirmPreferences(reflow, intent),
               ),
         ),
       );

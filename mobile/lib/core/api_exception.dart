@@ -57,3 +57,9 @@ class ValidationException extends ApiException {
   final Map<String, dynamic>? detail;
   const ValidationException([super.m = 'Validation error.', this.detail]);
 }
+
+/// SPEC-10 move_next_day: 409 reflow_plan_changed (the plan the traveller
+/// reviewed no longer matches the trip). Other 409s are unchanged.
+class ReflowPlanChangedException extends ApiException {
+  const ReflowPlanChangedException([super.m = 'Your trip changed. Review the new plan.']);
+}
