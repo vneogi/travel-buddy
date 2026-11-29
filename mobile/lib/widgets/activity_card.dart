@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import '../core/destination_tz.dart';
 import '../data/models.dart';
 import '../features/arrival_armor/arrival_hubs.dart';
+import '../features/driver_card/driver_card_helpers.dart' show isTravelBookingType;
 import '../features/itinerary/current_window.dart';
 import '../features/itinerary/micro_location_label.dart';
 import '../features/move/move_sheet.dart' show nodeIsMovable;
@@ -534,16 +535,19 @@ class ActivityCard extends StatelessWidget {
       ));
     }
 
-    // Driver card -- always available
-    items.add(const PopupMenuItem(
-      value: 'driver',
-      child: ListTile(
-        leading: Icon(Icons.directions_car_outlined, size: 20),
-        title: Text('Driver card'),
-        dense: true,
-        contentPadding: EdgeInsets.zero,
-      ),
-    ));
+    // Driver card: every node except flight, train and ferry bookings
+    // (SPEC-12 amendment 2026-11-29; Arrival armor covers those).
+    if (!(node.nodeKind == 'booking' && isTravelBookingType(node.bookingType))) {
+      items.add(const PopupMenuItem(
+        value: 'driver',
+        child: ListTile(
+          leading: Icon(Icons.directions_car_outlined, size: 20),
+          title: Text('Driver card'),
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+        ),
+      ));
+    }
 
     // SPEC-57: Arrival armor for a booking that matches a bundled hub.
     final arrivalHub = node.nodeKind == 'booking'

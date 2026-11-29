@@ -126,6 +126,7 @@ class _DriverCardScreenState extends ConsumerState<DriverCardScreen> {
       lng: _data!.lng,
       microLocation: _data!.microLocation,
       geoRegion: _data!.geoRegion,
+      bookingType: _data!.bookingType,
     );
     final db = ref.read(offlineDatabaseProvider);
     await db.cachePlace(
@@ -308,15 +309,18 @@ class _DriverCardScreenState extends ConsumerState<DriverCardScreen> {
               style: AppTypography.caption.copyWith(color: AppColors.muted),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
           // SPEC-14: food disclaimer at the point of the recommendation.
-          Center(
-            child: Text(
-              kFoodDisclaimerShort,
-              style: AppTypography.caption.copyWith(color: AppColors.muted),
-              textAlign: TextAlign.center,
+          // SPEC-12 amendment 2026-11-29: not on a booking's card.
+          if (_data!.bookingType == null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Center(
+              child: Text(
+                kFoodDisclaimerShort,
+                style: AppTypography.caption.copyWith(color: AppColors.muted),
+                textAlign: TextAlign.center,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

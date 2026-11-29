@@ -81,6 +81,10 @@ Uri? buildMapsFallbackUri(double? lat, double? lng) {
 }
 
 /// Data class for offline driver card rendering from SQLite cache_place.
+/// SPEC-12 amendment 2026-11-29: travel bookings (no Driver card).
+bool isTravelBookingType(String? type) =>
+    type == 'flight' || type == 'train' || type == 'ferry';
+
 class PlaceDriverCardData {
   final String placeRef;
   final String venueName;
@@ -91,6 +95,9 @@ class PlaceDriverCardData {
   final double? lng;
   final String? microLocation;
   final String? geoRegion;
+  /// Booking type when the card is for a booking node; null for places and
+  /// for cache entries saved before 2026-11-29.
+  final String? bookingType;
 
   const PlaceDriverCardData({
     required this.placeRef,
@@ -102,6 +109,7 @@ class PlaceDriverCardData {
     this.lng,
     this.microLocation,
     this.geoRegion,
+    this.bookingType,
   });
 
   factory PlaceDriverCardData.fromTripNode(TripNode node) {
@@ -115,6 +123,7 @@ class PlaceDriverCardData {
       lng: node.lng,
       microLocation: node.microLocation,
       geoRegion: node.geoRegion,
+      bookingType: node.nodeKind == 'booking' ? node.bookingType : null,
     );
   }
 
@@ -129,6 +138,7 @@ class PlaceDriverCardData {
       lng: (j['lng'] as num?)?.toDouble(),
       microLocation: j['micro_location'] as String?,
       geoRegion: j['geo_region'] as String?,
+      bookingType: j['booking_type'] as String?,
     );
   }
 
@@ -142,6 +152,8 @@ class PlaceDriverCardData {
         'lng': lng,
         'micro_location': microLocation,
         'geo_region': geoRegion,
+        // Only for bookings, so every non-booking card's JSON is unchanged.
+        if (bookingType != null) 'booking_type': bookingType,
       };
 
   String serialize() => jsonEncode(toJson());

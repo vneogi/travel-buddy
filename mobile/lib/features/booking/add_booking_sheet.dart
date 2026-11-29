@@ -405,7 +405,7 @@ class _AddBookingSheetState extends ConsumerState<AddBookingSheet> {
               node.venueName == title)
           .firstOrNull;
       final placeData = savedNode == null
-          ? PlaceDriverCardData(placeRef: title, venueName: title)
+          ? PlaceDriverCardData(placeRef: title, venueName: title, bookingType: _bookingType)
           : PlaceDriverCardData.fromTripNode(savedNode);
       db
           .cachePlace(
