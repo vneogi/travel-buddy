@@ -286,6 +286,79 @@ void main() {
   });
 
   // -------------------------------------------------------------------------
+  // SPEC-58 slice 1c: short-line format (parser only)
+  // -------------------------------------------------------------------------
+
+  test('T-A1 slot label prefix is stripped and sets the slot hint', () {
+    final r = parsePlan(_fixture('short_lines.txt'), startDate: _start, endDate: _end);
+    final stops = r.days.single.stops;
+    expect([for (final s in stops) s.name], [
+      'Stone Town walking tour',
+      "Mercury's Restaurant",
+      'House of Wonders',
+      'Old Fort',
+      'Lukmaan Restaurant',
+    ]);
+    expect([for (final s in stops) s.slotHint], [
+      'morning_tour', 'lunch', 'afternoon_evening_tour', 'afternoon_evening_tour', 'dinner',
+    ]);
+    expect([for (final s in stops) s.toJson()['slot_hint']], [for (final s in stops) s.slotHint]);
+    expect(r.notUnderstood, isEmpty);
+  });
+
+  test('T-A2 Evening label gives dinner; a clock time wins over a label', () {
+    final r = parsePlan(
+      '- Evening: Forodhani Night Food Market\n- Morning: 12:30 Lukmaan Restaurant',
+      startDate: _start,
+      endDate: _end,
+    );
+    final stops = r.days.single.stops;
+    expect(stops[0].name, 'Forodhani Night Food Market');
+    expect(stops[0].slotHint, 'dinner');
+    expect(stops[1].name, 'Lukmaan Restaurant');
+    expect(stops[1].clockTime, '12:30');
+    expect(stops[1].slotHint, 'lunch');
+  });
+
+  test('T-A3 compound slot label is not a stop', () {
+    const lines = ['- Morning/Afternoon: Keep the day open', '- Morning & Afternoon: Keep the day open'];
+    final r = parsePlan(lines.join('\n'), startDate: _start, endDate: _end);
+    expect(r.stopCount, 0);
+    expect(r.notUnderstood, lines);
+  });
+
+  test('T-A4 check out without a time, date or code is not a booking line', () {
+    const line = 'Check out early and transfer south to Stone Town';
+    expect(looksLikeBooking(line), isFalse);
+    final r = parsePlan(line, startDate: _start, endDate: _end);
+    expect(r.bookingLines, isEmpty);
+  });
+
+  test('T-A5 checkout with a clock time is a booking line', () {
+    const line = 'Checkout 11:00 Coccobello';
+    final r = parsePlan(line, startDate: _start, endDate: _end);
+    expect(r.bookingLines, [line]);
+    expect(r.stopCount, 0);
+  });
+
+  test('T-A6 a long sentence behind a label stays not understood', () {
+    const line = '- Morning: Hire a private driver for a scenic loop down the east coast';
+    final r = parsePlan(line, startDate: _start, endDate: _end);
+    expect(r.stopCount, 0);
+    expect(r.notUnderstood, [line]);
+  });
+
+  test('T-A7 Day 3 heading maps to the third trip day with its stops', () {
+    final r = parsePlan(
+      'Day 3: East Coast Loop\n- Paje beach cafe\n- Jambiani village walk',
+      startDate: _start,
+      endDate: _end,
+    );
+    expect(r.days.single.date, '2026-12-29');
+    expect([for (final s in r.days.single.stops) s.name], ['Paje beach cafe', 'Jambiani village walk']);
+  });
+
+  // -------------------------------------------------------------------------
   // Import screen
   // -------------------------------------------------------------------------
 
