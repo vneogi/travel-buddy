@@ -398,6 +398,18 @@ move and skip; confirm sends the expected plan and the server refuses with
 409 if the plan changed. No slot changes, no new venues, no earlier days.
 Brief: `docs/briefs/GENIE_SPEC10_MOVE_NEXT_DAY.md`.
 
+Status: BUILT, PR #414 (`77e45f4`), hosted on `travel-buddy-00021-tqx`.
+Owner approved one test extension (M8, option A): in
+`tests/test_spec10_booking_hitl_reflow.py` the expected values that depend on
+the new default changed. `move_next_day` is now first in `intents` and the
+default whenever a following same-city day exists, and the proposal gains the
+`move_plan` key. No other existing expected value changed.
+
+Known limitation (brief as written): a chain can move a stop into a next-day
+slot that the same booking squeezes, for example a hotel check-out day right
+after its check-in day. In a fully packed trip such chains run past the trip
+end and fall back to skip. Not fixed; revisit if a phone test shows it.
+
 ## Remainder: edit and delete existing bookings
 
 This is a separate structural-mutation slice after SPEC-31. Date grouping and
