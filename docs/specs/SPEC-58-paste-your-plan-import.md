@@ -163,6 +163,8 @@ reasons and a copy action.
 
 ## 7a. Slice 1c: short-line format (owner decision 2026-11-29)
 
+Status: BUILT, PR #407 (`7afe648`), client only.
+
 A Gemini itinerary pasted on the phone kept 1 of about 26 lines: sentence
 lines exceed the 8-word name limit, slot labels were not read, and
 `Check out early` was filed as a booking line. Owner chose to keep the

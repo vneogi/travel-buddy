@@ -770,6 +770,11 @@ nodes, trip commands, signals and event log rows for the trip, then the
 `trip_states` row. Local caches, Ask history and pending outbox rows for the
 trip are cleared on the device. No tombstone: a backup restore can bring a
 deleted trip back (accepted for owner-only use). `/me/erase` is unchanged.
+
+Status: BUILT, PR #410 (`e06b154`), hosted on `travel-buddy-00021-tqx`. Cost events and
+the Ask budget are per user and are not touched, so deleting a trip does not
+refund Ask quota. Outbox rows are matched by payload trip id only (no identity
+column). Brief: `docs/briefs/GENIE_TRIP_DELETE.md`.
 Brief: `docs/briefs/GENIE_TRIP_DELETE.md`.
 
 ## Explicitly out of scope
