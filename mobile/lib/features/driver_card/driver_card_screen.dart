@@ -311,7 +311,8 @@ class _DriverCardScreenState extends ConsumerState<DriverCardScreen> {
           ),
           // SPEC-14: food disclaimer at the point of the recommendation.
           // SPEC-12 amendment 2026-11-29: not on a booking's card.
-          if (_data!.bookingType == null) ...[
+          // R17b sabotage: food footer always shown.
+          if (_data!.bookingType == null || _data!.bookingType != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Center(
               child: Text(
