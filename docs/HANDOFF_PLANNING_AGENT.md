@@ -216,7 +216,10 @@ the next day (`docs/briefs/GENIE_SPEC10_MOVE_NEXT_DAY.md`) is PR #414
 and were closed unmerged. Hosted is `travel-buddy-00021-tqx` from `77e45f4`
 (owner deployed 2026-11-29). Owner phone re-test of the three slices and
 deleting the Test Trip with the new Delete trip menu are pending. Genie
-queue: empty.
+queue (briefs written 2026-11-29, not yet sent, in order):
+`docs/briefs/GENIE_DRIVER_CARD_BOOKINGS.md` (Flutter only), then
+`docs/briefs/GENIE_FERRY_BOOKING_TYPE.md` (server and Flutter; needs a Cloud
+Run redeploy after merge).
 Remaining Gap 9
 `derived_feature` table,
 unknown-time excursions, and Laos decision-cell coverage stay later.

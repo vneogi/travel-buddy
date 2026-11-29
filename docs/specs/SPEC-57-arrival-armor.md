@@ -122,6 +122,8 @@ quality depends on the owner's on-site fare and scam notes.
   bands.
 - No ferry booking type is added. Scheduling treats `flight` and `train` as
   travel; the ferry hub stays on `train` until SPEC-55.
+  (Superseded 2026-11-29: a `ferry` type is added by SPEC-10 Amendment
+  2026-11-29; the hub lists both `train` and `ferry`.)
 - Owner to confirm the route the fares cover before the December trip.
 
 ## Amendment 2 2026-11-27: sourced flat-fare cards (Zanzibar first); no formula

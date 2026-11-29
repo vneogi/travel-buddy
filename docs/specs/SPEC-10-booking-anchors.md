@@ -410,6 +410,19 @@ slot that the same booking squeezes, for example a hotel check-out day right
 after its check-in day. In a fully packed trip such chains run past the trip
 end and fall back to skip. Not fixed; revisit if a phone test shows it.
 
+### Amendment 2026-11-29: ferry booking type
+
+Owner decision (2026-11-29). A fifth booking type `ferry`, a travel anchor that
+behaves like `train` everywhere `train` is treated as travel (reflow, day
+slots, Arrival armor hub). No migration: `booking_type` is free text, and the
+normalised `node_type` column stores a ferry as `train` (its closed list is
+`activity`, `flight`, `hotel`, `train`, `rest`, `transit`). Existing trips keep
+working: bookings saved as `train` stay `train` (including the Stone Town
+ferry hub, which lists both types), and the traveller can change the type with
+the existing edit path. Default duration 120 minutes, same as `train`, a
+starting value the traveller can change. No fares, routes or operators. Brief:
+`docs/briefs/GENIE_FERRY_BOOKING_TYPE.md`.
+
 ## Remainder: edit and delete existing bookings
 
 This is a separate structural-mutation slice after SPEC-31. Date grouping and
