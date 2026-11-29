@@ -147,6 +147,7 @@ class _AddBookingSheetState extends ConsumerState<AddBookingSheet> {
     'flight': Icons.flight_takeoff,
     'hotel': Icons.hotel,
     'train': Icons.train,
+    'ferry': Icons.directions_boat, // SPEC-10 amendment 2026-11-29
     'tour': Icons.explore,
   };
 
@@ -154,6 +155,7 @@ class _AddBookingSheetState extends ConsumerState<AddBookingSheet> {
     'flight': 180,
     'hotel': 480,
     'train': 120,
+    'ferry': 120, // starting value, same as train; the traveller can change it
     'tour': 90,
   };
 

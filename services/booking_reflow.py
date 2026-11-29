@@ -8,7 +8,7 @@ after the traveller confirms an intent (confirm_booking_reflow).
 
 Affected days for one booking (one entry per local date, this booking only):
 
-- flight / train / tour: the destination-local date of scheduled_start;
+- flight / train / ferry / tour: the destination-local date of scheduled_start;
 - hotel: the check-in local date (remaining at the check-in hour), and the
   checkout local date only when checkout is before 12:00 and no other hotel
   checks in on that date (chained stay). Middle nights are never listed.
@@ -54,7 +54,7 @@ KIND_OTHER = "other"
 
 _EVENING_SLOTS = ("afternoon_evening_tour", "dinner")
 _MORNING_SLOT = "morning_tour"
-_TRAVEL_TYPES = ("flight", "train")
+_TRAVEL_TYPES = ("flight", "train", "ferry")
 
 
 @dataclass(frozen=True)

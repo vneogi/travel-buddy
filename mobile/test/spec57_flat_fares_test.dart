@@ -215,7 +215,7 @@ void main() {
     final hubs = parseArrivalHubs(File('assets/arrival_hubs.json').readAsStringSync());
     final ferry = hubs.singleWhere((h) => h.id == 'stone_town_ferry');
     expect(ferry.hasFare, isFalse);
-    expect(ferry.bookingTypes, ['train']);
+    expect(ferry.bookingTypes, ['train', 'ferry']);
     expect(ferry.officialOption, contains('Azam Marine'));
     await tester.pumpWidget(_app(ferry));
     expect(find.text('Official option'), findsOneWidget);
