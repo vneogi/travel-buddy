@@ -51,7 +51,10 @@ stops in one slot is NOT part of this brief and stays parked.
    line under the chips says `Taken: <labels>.` using the existing slot labels
    (for example `Taken: Morning, Dinner.`). When all four are taken the line
    reads `All four slots on this day are taken. Move or skip a stop to make
-   room.` The "No fixed time" window option is unchanged and still offered.
+   room.` The "No fixed time" window option is unchanged. It is reached only
+   after choosing a slot (slot, then "Not in the list?", then "No fixed
+   time"), so a day with all four slots taken cannot take a window add from
+   this sheet. Accepted limitation (2026-11-29): move or skip a stop first.
 5. The server stays the authority. If the client set is stale and the server
    answers `occupied` (or any refusal), the existing refusal copy shows
    exactly as today.
@@ -79,8 +82,8 @@ stops in one slot is NOT part of this brief and stays parked.
 - AD3: tapping `day_add_<date>` opens the sheet for that date; a slot held by
   a flexible stop is disabled and the others are selectable; the `Taken:`
   line names the held slot.
-- AD4: with all four slots held, all four chips are disabled, the all-taken
-  copy shows, and the "No fixed time" option is still present.
+- AD4: with all four slots held, all four chips are disabled and the
+  all-taken copy shows.
 - AD5: offline, tapping the row shows the offline banner and opens no sheet.
 - AD6: a stop that is skipped or a booking does not count as holding a slot.
 
