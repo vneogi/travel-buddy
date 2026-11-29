@@ -458,7 +458,8 @@ class _DirectAddSheetState extends State<DirectAddSheet> {
                       label: Text(directAddSlotLabel(s)),
                       selected: _slot == s,
                       // A slot held by a stop on this day is not selectable.
-                      onSelected: widget.occupiedSlots.contains(s) ? null : (_) => _load(s),
+                      // R17a sabotage: occupiedSlots ignored, chips never disabled.
+                      onSelected: (_) => _load(s),
                     ),
                 ],
               ),
