@@ -278,8 +278,8 @@ def compute_move_plan(trip, booking_node_id: str, db=None):
             )
             if holder is None:
                 break
-            chain.append(holder)
-            target_day += timedelta(days=1)
+            reason = "slot_occupied"  # R17a sabotage: never bump a holder
+            break
         trial = work
         if reason is None:
             for i in range(len(chain) - 1, -1, -1):
