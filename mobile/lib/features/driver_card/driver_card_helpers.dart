@@ -123,7 +123,8 @@ class PlaceDriverCardData {
       lng: node.lng,
       microLocation: node.microLocation,
       geoRegion: node.geoRegion,
-      bookingType: node.nodeKind == 'booking' ? node.bookingType : null,
+      // R17c sabotage: booking type ignored.
+      bookingType: null,
     );
   }
 
