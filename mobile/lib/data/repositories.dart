@@ -1,4 +1,5 @@
 import '../core/api_client.dart';
+import '../core/api_exception.dart';
 import 'models.dart';
 
 /// Trip operations: create, fetch, and send events.
@@ -79,6 +80,16 @@ class TripRepository {
     final data = await _api.post('/trip/create', body: body);
     return getTrip(data['trip_id'] as String);
   }
+  /// SPEC-43 single-trip delete. 204 and 404 both mean the trip is gone for
+  /// this caller; any other error propagates (ServerException, NetworkException).
+  Future<void> deleteTrip(String tripId) async {
+    try {
+      await _api.delete('/trip/$tripId');
+    } on NotFoundException {
+      return;
+    }
+  }
+
   Future<TripState> getTrip(String tripId) async => TripState.fromJson(
         await _api.get('/trip/$tripId') as Map<String, dynamic>,
       );

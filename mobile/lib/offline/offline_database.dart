@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
@@ -851,6 +853,61 @@ class OfflineDatabase {
       where: 'identity_scope = ? AND trip_id = ?',
       whereArgs: [identityScope, tripId],
     );
+  }
+
+  /// SPEC-43 single-trip delete: remove this identity's local rows for one
+  /// trip. Ask history is cleared separately (deleteAskHistoryForTrip).
+  Future<void> deleteLocalTripData({
+    required String identityScope,
+    required String tripId,
+  }) async {
+    final database = await db;
+    for (final table in const ['cache_trip', 'node_outcome', 'alert_cache', 'notification_cache']) {
+      await database.delete(
+        table,
+        where: 'identity_scope = ? AND trip_id = ?',
+        whereArgs: [identityScope, tripId],
+      );
+    }
+    // The Home list projection is keyed by the identity cache scope.
+    final lists = await database.query(
+      'cache_trip_list',
+      where: 'cache_key = ?',
+      whereArgs: [identityScope],
+    );
+    for (final row in lists) {
+      final decoded = jsonDecode(row['list_json'] as String);
+      if (decoded is! Map) continue;
+      final trips = decoded['trips'];
+      if (trips is List) {
+        decoded['trips'] = trips.where((t) => !(t is Map && t['trip_id'] == tripId)).toList();
+      }
+      final featured = decoded['featured_trip'];
+      if (featured is Map && featured['trip_id'] == tripId) decoded['featured_trip'] = null;
+      await database.update(
+        'cache_trip_list',
+        {'list_json': jsonEncode(decoded)},
+        where: 'cache_key = ?',
+        whereArgs: [identityScope],
+      );
+    }
+    // The outbox has no identity column: match the payload trip_id only.
+    final pending = await database.query(
+      'outbox',
+      columns: ['signal_id', 'payload_json'],
+      where: "state = 'pending'",
+    );
+    for (final row in pending) {
+      Object? payload;
+      try {
+        payload = jsonDecode(row['payload_json'] as String);
+      } catch (_) {
+        continue;
+      }
+      if (payload is Map && payload['trip_id'] == tripId) {
+        await database.delete('outbox', where: 'signal_id = ?', whereArgs: [row['signal_id']]);
+      }
+    }
   }
 
   /// Delete all Ask threads and messages for an identity.

@@ -15,7 +15,8 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 import uuid
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.responses import JSONResponse
 
 from config.disclaimers import FOOD_DISCLAIMER
 from config.interests import (
@@ -527,6 +528,34 @@ async def list_trips(user_id: str = Depends(get_current_user_id)):
             "trip_span_sanity_days": TRIP_SPAN_SANITY_DAYS,
         },
     }
+
+
+@router.delete("/trip/{trip_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_trip(
+    trip_id: str,
+    request: Request,
+    identity: ResolvedIdentity = Depends(resolve_identity),
+):
+    """SPEC-43 single-trip delete: owner only; 404 for missing or not owned.
+
+    Not a /trip/event event: no event_log row is written.
+    """
+    try:
+        deleted = db_service.delete_trip(identity.user_id, trip_id)
+        if deleted:
+            cache_service.clear_trip(identity.user_id, trip_id)
+    except Exception as exc:
+        request_id = getattr(request.state, "request_id", "unknown")
+        logger.warning("trip delete incomplete (%s) request_id=%s", type(exc).__name__, request_id)
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content={"detail": "Internal server error", "request_id": request_id},
+        )
+    if not deleted:
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND, content={"detail": "trip_not_found"}
+        )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/trip/{trip_id}")
