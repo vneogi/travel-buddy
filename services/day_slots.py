@@ -188,7 +188,7 @@ def compute_remaining_slots(
     booking_local_hour:
         Destination-local hour (0-23) of the arrival or departure event.
     booking_type:
-        ``"flight"``, ``"train"``, ``"hotel"``, ``"tour"``, or ``None``.
+        ``"flight"``, ``"train"``, ``"ferry"``, ``"hotel"``, ``"tour"``, or ``None``.
     has_hotel:
         Whether the day has a hotel booking (True when ``booking_type == "hotel"``
         or when a hotel check-in exists alongside a different primary booking).
@@ -201,7 +201,7 @@ def compute_remaining_slots(
     - hotel checkout (has_hotel + hotel booking + hour < 12) -> morning only
     - arrival >= 17:00                      -> dinner only
     - arrival 14:00-16:59                   -> afternoon_evening_tour, dinner
-    - morning departure flight/train < 12   -> lunch, afternoon_evening_tour, dinner
+    - morning departure flight/train/ferry < 12 -> lunch, afternoon_evening_tour, dinner
     - otherwise                             -> full SLOT_ORDER
     """
     # Hotel checkout: booking IS a hotel that starts before noon -> morning only.
@@ -216,8 +216,8 @@ def compute_remaining_slots(
     if booking_local_hour >= 14:
         return ["afternoon_evening_tour", "dinner"]
 
-    # Morning departure (flight or train, before noon): no morning tour.
-    if booking_type in ("flight", "train") and booking_local_hour < 12:
+    # Morning departure (flight, train or ferry, before noon): no morning tour.
+    if booking_type in ("flight", "train", "ferry") and booking_local_hour < 12:
         return ["lunch", "afternoon_evening_tour", "dinner"]
 
     # Full day.

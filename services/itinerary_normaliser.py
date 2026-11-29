@@ -126,7 +126,12 @@ def decompose_trip(
         raw_status = n.get("status", "pending")
         status = status_map.get(raw_status, "planned")
         booking_type = n.get("booking_type")
-        node_type = booking_type if booking_type in {"flight", "hotel", "train"} else "activity"
+        # SPEC-10 amendment 2026-11-29: a ferry is stored as node type "train"
+        # (closed node_type list); its booking_type column stays "ferry".
+        if booking_type == "ferry":
+            node_type = "train"
+        else:
+            node_type = booking_type if booking_type in {"flight", "hotel", "train"} else "activity"
 
         node_row = {
             "node_id": node_id,
