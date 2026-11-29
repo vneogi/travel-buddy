@@ -151,6 +151,11 @@ class ItineraryScreen extends ConsumerWidget {
       return;
     }
     if (!context.mounted) return;
+    // Slots already held by a flexible stop on this date (server stays authority).
+    final occupied = directAddOccupiedSlots(
+      ref.read(itineraryControllerProvider(tripId)).nodes,
+      date,
+    );
     final choice = await showModalBottomSheet<EmptyDayAddChoice>(
       context: context,
       isScrollControlled: true,
@@ -158,6 +163,7 @@ class ItineraryScreen extends ConsumerWidget {
         tripId: tripId,
         targetDate: targetDate,
         repo: repo,
+        occupiedSlots: occupied,
         // SPEC-42: window Adds are sent from the sheet (review keeps it open).
         submitWindow: (prefs) async {
           final result = await controller.applyEvent(
@@ -871,6 +877,8 @@ class _DateScopedTimeline extends StatelessWidget {
         for (final node in group.nodes) {
           items.add(_TimelineItem.card(node));
         }
+        // SPEC-42 amendment 2026-11-29: add another stop to a non-empty day.
+        items.add(_TimelineItem.addRow(group.date));
       }
     }
 
@@ -893,12 +901,21 @@ class _DateScopedTimeline extends StatelessWidget {
                 : () => onAddToDate!(emptyDate),
           );
         }
+        if (item.isAddRow) {
+          final addDate = item.date!;
+          return _DayAddRow(
+            date: addDate,
+            onAdd: (state.processing || onAddToDate == null)
+                ? null
+                : () => onAddToDate!(addDate),
+          );
+        }
         final node = item.node!;
         // nextNode: next card-type item in the flat list (skipping headers),
         // which crosses date boundaries.
         TripNode? next;
         for (var j = i + 1; j < items.length; j++) {
-          if (!items[j].isHeader && !items[j].isEmptyDay) {
+          if (items[j].isCard) {
             // SPEC-10: skip later presentations of the same hotel node.
             if (items[j].node!.nodeId == node.nodeId) continue;
             next = items[j].node;
@@ -925,8 +942,7 @@ class _DateScopedTimeline extends StatelessWidget {
             && node.nodeKind == 'booking'
             && node.bookingType == 'hotel'
             && !items.skip(i + 1).any((later) =>
-                !later.isHeader && !later.isEmptyDay
-                && later.node!.nodeId == node.nodeId);
+                later.isCard && later.node!.nodeId == node.nodeId);
         return KeyedSubtree(
           key: widgetKey,
           child: AnimatedSwitcher(
@@ -1035,16 +1051,28 @@ class _TimelineItem {
   final DateTime? date;
   final TripNode? node;
   final bool isEmptyDay;
+  /// SPEC-42 amendment 2026-11-29: trailing "Add activity" row of a date.
+  final bool isAddRow;
 
-  const _TimelineItem._({this.date, this.node, this.isEmptyDay = false});
+  const _TimelineItem._({
+    this.date,
+    this.node,
+    this.isEmptyDay = false,
+    this.isAddRow = false,
+  });
 
   factory _TimelineItem.header(DateTime date) => _TimelineItem._(date: date);
   factory _TimelineItem.card(TripNode node) => _TimelineItem._(node: node);
   /// SPEC-42: carries the empty calendar date (never inferred from clock).
   factory _TimelineItem.emptyDay(DateTime date) =>
       _TimelineItem._(date: date, isEmptyDay: true);
+  factory _TimelineItem.addRow(DateTime date) =>
+      _TimelineItem._(date: date, isAddRow: true);
 
-  bool get isHeader => date != null && !isEmptyDay;
+  /// Only real headers; empty-day cards and add rows carry a date too.
+  bool get isHeader => date != null && !isEmptyDay && !isAddRow;
+  /// True only for an ActivityCard item (the only kind with a node).
+  bool get isCard => node != null;
 }
 
 /// SPEC-42: placeholder for an empty day in a sparse itinerary.
@@ -1078,6 +1106,30 @@ class _EmptyDayCard extends StatelessWidget {
             label: const Text('Add activity'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// SPEC-42 amendment 2026-11-29: trailing Add activity row on a day that
+/// already has stops (key day_add_<date>; empty days keep _EmptyDayCard).
+class _DayAddRow extends StatelessWidget {
+  final DateTime date;
+  final VoidCallback? onAdd;
+  const _DayAddRow({required this.date, this.onAdd});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          key: Key('day_add_${directAddIsoDate(date)}'),
+          onPressed: onAdd,
+          icon: const Icon(Icons.add, size: 18),
+          label: const Text('Add activity'),
+        ),
       ),
     );
   }
