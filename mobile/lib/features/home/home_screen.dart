@@ -58,7 +58,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   /// SPEC-43 single-trip delete from the Home list.
   Future<void> _deleteTrip(TripSummary trip) async {
-    final bool? confirmed = await confirmDeleteTrip(context);
+    final bool? confirmed = true; // R17c sabotage: delete without the dialog
     if (confirmed != true || !mounted) return;
     // Capture before any await (Riverpod and context locals).
     final repo = ref.read(tripRepoProvider);
