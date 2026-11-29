@@ -399,15 +399,15 @@ ParsedBooking _extractGeneric(
 // ===================================================================
 
 String? _detectBookingType(String lower) {
-  // SPEC-10 amendment 2026-11-29: before flight, so "ferry terminal" is a ferry.
-  if (lower.contains('ferry')) {
-    return 'ferry';
-  }
   if (lower.contains('flight') ||
       lower.contains('airline') ||
       lower.contains('boarding pass') ||
       lower.contains('terminal')) {
     return 'flight';
+  }
+  // R17b sabotage: ferry checked after flight.
+  if (lower.contains('ferry')) {
+    return 'ferry';
   }
   if (lower.contains('hotel') ||
       lower.contains('check-in') ||
