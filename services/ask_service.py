@@ -458,8 +458,7 @@ def classify_ask_intent(message: str) -> AskIntent:
     best = max(scores, key=scores.get)  # type: ignore[arg-type]
     if scores[best] == 0:
         # SPEC-25 amendment: "best restaurant" lists catalog places (no ranking).
-        if scores[AskIntent.COMPARE] == 0 and is_ranking_place_question(message):
-            return AskIntent.NEARBY_OPTION
+        # R17a sabotage: ranking-word rule removed.
         return AskIntent.OUT_OF_SCOPE
     return best
 
