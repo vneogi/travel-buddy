@@ -49,3 +49,16 @@ platform. The backend should be ready now; the feature goes live later.
 
 Collecting ratings, showing ratings, ranking by rating, sponsor campaigns,
 any Google or third-party call.
+
+## Amendment 2026-11-30: curation loader
+
+Owner choice (2026-11-30): get first-party curation ratings into the table
+now. The writer is an offline script run by the owner with the service key,
+not an HTTP route (no new attack surface before the SPEC-43 consent and admin
+work). It validates every row first, dry-runs by default, writes only with an
+explicit flag, always writes the source `first_party_curation`, matches venues
+by exact name inside one region, and never fills a default or ships sample
+ratings. One module under `services/` may mention the table, and it never
+reads it. The flag stays off and nothing is shown to travellers. Brief:
+`docs/briefs/GENIE_VENUE_SIGNAL_LOADER.md`. A traveller-ratings writer
+(`first_party_users`) is a later slice with its own SPEC-43 classification.
