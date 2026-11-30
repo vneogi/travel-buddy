@@ -40,7 +40,7 @@ CATALOG_TABLES = (
 
 TRIP_SCOPED_TABLES = ("trip_node", "trip_edge", "trip_command", "trip_party", "party_member")
 
-SERVICE_ROLE_ONLY_TABLES = ("data_rights_tombstone",)
+SERVICE_ROLE_ONLY_TABLES = ("data_rights_tombstone", "venue_signal")
 
 
 def _strip_sql_comments(sql: str) -> str:
