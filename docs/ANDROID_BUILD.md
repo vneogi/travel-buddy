@@ -121,10 +121,25 @@ adb install build\app\outputs\flutter-apk\app-release.apk
 Then disconnect USB, close any `adb reverse` or local tunnel, and launch from
 the phone home screen. Profile > API Host must show the Cloud Run hostname.
 
-Pending: the next field APK is built from `main` after the owner returns
-(see `PROJECT_STATUS.md`, "Owner return checklist", items 1 to 4). When it
-is built, add a table in the same format as the 2026-11-15 entry below.
-The 2026-10-31 and 2026-11-15 tables are historical records.
+Field APK built 2026-11-30 (owner Windows, `main` `9ae1be2`). Owner ran
+`flutter build apk --release` with the three dart-defines below, recorded
+the SHA-256, then `adb install -r` (Success) on the Pixel Fold. The anon
+key value is not recorded here. Hosted revision confirmed as
+`travel-buddy-00022-pxb`.
+
+| Field | Value |
+|---|---|
+| Source commit SHA | `9ae1be2739e33b1485324de457419dacf1fe6647` |
+| Platform | Android |
+| Artifact | Signed release APK (`app-release.apk`, 79.5 MB) |
+| Hosted API hostname | `travel-buddy-196190001420.asia-south1.run.app` |
+| Cloud Run revision | `travel-buddy-00022-pxb` |
+| Build command | `flutter build apk --release` with `TB_API_BASE_URL`, `TB_SUPABASE_URL` and `TB_SUPABASE_ANON_KEY` dart-defines (anon key only; value not recorded) |
+| APK SHA-256 | `f8aa83eb2c4c0de855dbfaff4ed4aa6e351c0f3285cf741a4af7f1527b2af6e2` |
+| Device | `49261FDKD001JM` (`adb install -r`: Success) |
+| Includes | slice 1c short-line import (#407); trip delete (#410); move to next day (#414); Driver Card bookings (#421); Add activity on every day (#429); ferry booking type (#433) |
+
+Earlier tables below are historical records.
 
 ## What to record in the PR (no secrets)
 
