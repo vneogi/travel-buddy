@@ -207,7 +207,7 @@ denylist `4f22d1d` (PR #184), and in-process cache purge
 `004ed6a` (PR #186), export plan `2fa9074` (PR #188), and
 export execute `fde1ae6` (PR #190), and in-memory export backend `0026c76` (PR #192), and Supabase export backend `f7802ad` (PR #196), and HTTP export route `16945be` (PR #199) are on main. Zanzibar owner packs: Stone
 Town `c147290` (PR #203), Nungwi `f39e41f` (PR #206).
-Genie queue (owner 2026-11-30): `docs/briefs/GENIE_ASK_BEST_PLACE.md` (server only; SPEC-25 amendment 2026-11-30). Stale PRs #24 and #29 closed 2026-11-30 (branches left in place). All 2026-11-29 briefs are MERGED:
+Genie queue (owner 2026-11-30): (1) `docs/briefs/GENIE_ASK_BEST_PLACE.md` MERGED as PR #440 (`a251e8c`; R17 drafts #441-#443 failed as predicted, closed unmerged; hosted still 00022-pxb, needs a redeploy); (2) `docs/briefs/GENIE_ASK_NEAREST_FROM_STOP.md` (server and phone; distance from the itinerary stop, no device GPS; also fixes "where is the best ..." routing and museum, bar and market categories); (3) `docs/briefs/GENIE_VENUE_SIGNAL_TABLE.md` (SPEC-59 ratings table and flag, switched off; independent; migration 0028 owner-gated). Stale PRs #24 and #29 closed 2026-11-30 (branches left in place). All 2026-11-29 briefs are MERGED:
 SPEC-58 slice 1c (#407 `7afe648`), trip delete (#410 `e06b154`), move to the
 next day (#414 `77e45f4`), Driver Card bookings (#421 `fc8517d`), Add activity
 on every day (#429 `3bccf1e`), ferry booking type (#433 `9ae1be2`). Hosted is

@@ -375,3 +375,19 @@ source stays `hedge` or `refuse` (point 4 above). Comparison questions ("best of
 rank. No new data source, no Google call for ratings. Brief:
 `docs/briefs/GENIE_ASK_BEST_PLACE.md`. Ratings, if ever wanted, are a separate
 owner decision with a data source and a cost review.
+
+## Amendment 2026-11-30 (b): distance from your itinerary stop
+
+Owner decision (2026-11-30): ranking questions are sorted by straight-line
+distance from an anchor the phone works out from the itinerary: the last
+started stop today with stored coordinates, else the latest hotel on or before
+today; before the trip, the first hotel. No anchor means the unranked answer
+above. The caption says "Closest to <label>, by straight-line distance (not by
+quality):". No device GPS (precise location is sensitive under SPEC-43 and the
+consent screen is parked); no geocoding; the anchor is not stored or logged.
+Brief: `docs/briefs/GENIE_ASK_NEAREST_FROM_STOP.md`. Ratings provisioning is
+SPEC-59 (switched off). Slice 1 (unranked caption, new out-of-scope copy) is
+MERGED as PR #440 (`a251e8c`). Slice 2 also routes "where is / what is the
+best ..." to the catalog list, maps museum, bar and market to their catalog
+categories, and refuses a ranking question whose place has no catalog
+category (for example beach) instead of listing restaurants.

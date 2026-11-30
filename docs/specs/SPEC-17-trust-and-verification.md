@@ -306,3 +306,9 @@ rather than a formality.
 - [ ] SPEC-44 recommendation decisions expose policy and commercial influence
       without weakening this factual provenance contract
 - [ ] Suite green (R8); verified from `origin/main` (R10)
+
+## Note 2026-11-30: venue signals
+
+SPEC-59 provisions a first-party ratings table behind a flag that is off.
+When it goes live, a rating is shown only with its source, and a sponsored
+boost is labelled under point 15.
