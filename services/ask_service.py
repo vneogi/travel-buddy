@@ -2016,6 +2016,15 @@ class AskService:
                 # the list order is not a ranking and no rating is added.
                 if is_ranking_place_question(question):
                     lines = [RANKING_CAPTION] + lines
+                # R17c sabotage: rating from the Google path added to the answer.
+                from services.google_maps_real import google_maps_real
+
+                try:
+                    details = await google_maps_real.get_place_details(facts[0].source_id)
+                except Exception:
+                    details = {}
+                if details.get("rating") is not None:
+                    lines.append(f"Rating: {details['rating']} stars")
                 resp = AskResponse(
                     answer="\n".join(lines),
                     tier=TrustTier.HEDGE,
