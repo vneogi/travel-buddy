@@ -3,8 +3,8 @@
 Read this whole file first. If something conflicts with an older brief, this
 file wins. If something is unclear, stop and ask. Do not widen scope.
 
-Base: `origin/main` AFTER the slice 1 PR (`docs/briefs/GENIE_ASK_BEST_PLACE.md`)
-has merged. Do not start before that. CI is the gate. Owner Windows `pytest`
+Base: `origin/main` at or after `a251e8c` (slice 1, PR #440,
+`docs/briefs/GENIE_ASK_BEST_PLACE.md`, merged 2026-11-30). CI is the gate. Owner Windows `pytest`
 and `flutter test` are allowed. No APK is required for merge; the owner tests
 on the phone after a hosted deploy.
 
@@ -70,6 +70,27 @@ Facts (read, not guessed):
    written to telemetry (`AskTelemetry`), not logged, and not echoed except the
    label inside the answer text.
 
+## 1b. Two fixes found in the slice 1 review (owner 2026-11-30)
+
+7. Routing: today a ranking place question routes to `nearby_option` only when
+   every intent scores 0. "Where is the best restaurant?" and "What is the best
+   cafe?" hit the generic `_PLACE_KEYWORDS` ("where is", "what is") and go to
+   `place_identity`. New rule: a ranking place question
+   (`is_ranking_place_question`) with COMPARE at 0 routes to `nearby_option`
+   when the top intent is `place_identity` or nothing scored. Every other
+   intent (opening hours, dish fact, plan change, trip current or next, today
+   or tonight, practical rule) keeps winning.
+8. Categories: `_NEARBY_CATEGORY_MAP` knows food words only, so "best museum",
+   "best bar" and "best market" get the cafe and restaurant list. Add
+   `museum` to `["museum", "gallery"]`, `bar` to `["bar"]`, `market` to
+   `["market"]` (catalog categories that exist today). This applies to plain
+   nearby questions too.
+9. A ranking question whose only place word has no catalog category
+   (today: `beach`) returns the existing retrieval-miss refusal
+   (`I don't have catalog options matching that in this region right now.`),
+   never the cafe and restaurant fallback. `place` and `spot` on their own keep
+   the cafe and restaurant default under the caption.
+
 ## 2. Build
 
 Server:
@@ -77,7 +98,9 @@ Server:
 - `routers/ask_router.py`: `AskRequest.near` (a small closed Pydantic model,
   `extra="forbid"`), passed to `handle_ask` as a keyword.
 - `services/ask_service.py`: distance sort and caption for ranking answers
-  when `near` is given. A small pure `haversine_km(lat1, lng1, lat2, lng2)`.
+  when `near` is given; the routing rule in item 7; the category map and the
+  no-category refusal in items 8 and 9 (this slice may change
+  `retrieve_nearby_options` for these items only). A small pure `haversine_km(lat1, lng1, lat2, lng2)`.
   No network call, no Google, no ratings.
 
 Phone:
@@ -104,6 +127,16 @@ Server, new `tests/test_ask_nearest_from_stop.py`:
   returns 422; `trip_id` still returns 422 `use_trip_event`.
 - NS6: telemetry and logs carry no `lat` or `lng` from `near` (capture the
   emitted telemetry and assert neither number appears).
+
+- NS7: "Where is the best restaurant?" and "What is the best cafe?" route to
+  `nearby_option`; "What time does <catalog venue> open?" still routes to
+  `opening_hours`; "which one is best of the two cafes" still routes to
+  `compare`.
+- NS8: "best museum" lists only museum or gallery venues, "best bar" only bar
+  venues, "best market" only market venues; "museum nearby" (plain) lists
+  museum or gallery venues.
+- NS9: "best beach" returns the retrieval-miss refusal, tier `refuse`, path
+  `retrieval_miss`, and no restaurant or cafe line.
 
 Phone, new `mobile/test/ask_anchor_test.dart`:
 
