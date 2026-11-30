@@ -34,6 +34,5 @@ CREATE TABLE IF NOT EXISTS venue_signal (
     PRIMARY KEY (venue_id, source)
 );
 ALTER TABLE venue_signal ENABLE ROW LEVEL SECURITY;
-ALTER TABLE venue_signal FORCE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE venue_signal FROM PUBLIC, anon, authenticated;
 GRANT ALL ON TABLE venue_signal TO service_role;
