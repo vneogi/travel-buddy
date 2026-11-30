@@ -342,7 +342,7 @@ Not yet on Cloud Run (`00019-nl7`); owner enables after deploy with
 Penciled UI/UX package (owner 2026-11-15; love the recommendations; not
 trip-critical). Full draft:
 `docs/briefs/UI_UX_IMPLEMENTATION_SPECS_2026-11-15.md`. Owning spec
-files SPEC-48..SPEC-58 are in `docs/specs/` (SPEC-57 on 2026-11-17; SPEC-58 on 2026-11-23).
+files SPEC-48..SPEC-59 are in `docs/specs/` (SPEC-57 on 2026-11-17; SPEC-58 on 2026-11-23; SPEC-59 venue signals on 2026-11-30).
 
 Owner device window closes 2026-11-16 night for about four days.
 Resequence (2026-11-16): land Genie work behind CI now; batch phone
