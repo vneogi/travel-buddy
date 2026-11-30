@@ -207,22 +207,15 @@ denylist `4f22d1d` (PR #184), and in-process cache purge
 `004ed6a` (PR #186), export plan `2fa9074` (PR #188), and
 export execute `fde1ae6` (PR #190), and in-memory export backend `0026c76` (PR #192), and Supabase export backend `f7802ad` (PR #196), and HTTP export route `16945be` (PR #199) are on main. Zanzibar owner packs: Stone
 Town `c147290` (PR #203), Nungwi `f39e41f` (PR #206).
-Genie queue (owner 2026-11-29): all three briefs are MERGED. SPEC-58 slice 1c
-short-line import (`docs/briefs/GENIE_SPEC58C_PLAN_SHORT_LINES.md`) is PR #407
-(`7afe648`, client only). Single-trip delete
-(`docs/briefs/GENIE_TRIP_DELETE.md`) is PR #410 (`e06b154`). SPEC-10 move to
-the next day (`docs/briefs/GENIE_SPEC10_MOVE_NEXT_DAY.md`) is PR #414
-(`77e45f4`). R17 sabotage drafts for each failed exactly the predicted tests
-and were closed unmerged. Hosted is `travel-buddy-00021-tqx` from `77e45f4`
-(owner deployed 2026-11-29). Owner phone re-test of the three slices and
-deleting the Test Trip with the new Delete trip menu are pending. Genie
-queue (briefs written 2026-11-29, not yet sent, in order):
-`docs/briefs/GENIE_ADD_ACTIVITY_ANY_DAY.md` (Flutter only; owner priority),
-`docs/briefs/GENIE_DRIVER_CARD_BOOKINGS.md` (Flutter only), then
-`docs/briefs/GENIE_FERRY_BOOKING_TYPE.md` (server and Flutter; needs a Cloud
-Run redeploy after merge). Owner phone test 2026-11-29: Delete trip works
-from the app; backend rows to be confirmed with the orphan query. SPEC-58
-import quality is parked until after the Tanzania trip.
+Genie queue (owner 2026-11-30): empty. All 2026-11-29 briefs are MERGED:
+SPEC-58 slice 1c (#407 `7afe648`), trip delete (#410 `e06b154`), move to the
+next day (#414 `77e45f4`), Driver Card bookings (#421 `fc8517d`), Add activity
+on every day (#429 `3bccf1e`), ferry booking type (#433 `9ae1be2`). Hosted is
+`travel-buddy-00022-pxb` from `9ae1be2` (owner deployed 2026-11-30). Field APK
+from `9ae1be2` installed on `49261FDKD001JM` (SHA-256 in ANDROID_BUILD.md).
+Owner phone re-test of the six slices is pending. SPEC-58 import quality is
+parked until after the Tanzania trip. Backend orphan-row check for trip
+delete is still pending (read-only SQL in the earlier message).
 Remaining Gap 9
 `derived_feature` table,
 unknown-time excursions, and Laos decision-cell coverage stay later.

@@ -334,6 +334,8 @@ Afternoon, Dinner; one flexible stop per slot, so up to four a day plus
 bookings). Flutter only, no migration. Several stops in the same slot is
 parked: it would change the slot rules of SPEC-41 and needs its own design
 and a Cloud Run redeploy. Brief: `docs/briefs/GENIE_ADD_ACTIVITY_ANY_DAY.md`.
+
+Status: BUILT, PR #429 (`3bccf1e`), client only.
 Limitation: a day with all four slots taken cannot take a "No fixed time"
 window add from the Add sheet, because that path starts from a slot choice;
 the traveller moves or skips a stop first.

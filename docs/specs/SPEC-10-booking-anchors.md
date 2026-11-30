@@ -423,6 +423,8 @@ the existing edit path. Default duration 120 minutes, same as `train`, a
 starting value the traveller can change. No fares, routes or operators. Brief:
 `docs/briefs/GENIE_FERRY_BOOKING_TYPE.md`.
 
+Status: BUILT, PR #433 (`9ae1be2`), hosted on `travel-buddy-00022-pxb`.
+
 ## Remainder: edit and delete existing bookings
 
 This is a separate structural-mutation slice after SPEC-31. Date grouping and

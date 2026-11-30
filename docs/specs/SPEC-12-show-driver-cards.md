@@ -282,3 +282,5 @@ places are unchanged; which of them are food places is a SPEC-14 question.
 Cache entries saved before this change have no booking type and render as
 before. Flutter only, no migration. Brief:
 `docs/briefs/GENIE_DRIVER_CARD_BOOKINGS.md`.
+
+Status: BUILT, PR #421 (`fc8517d`), client only.
