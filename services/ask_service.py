@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 import time
 from dataclasses import dataclass, field
 from enum import Enum
@@ -384,6 +385,56 @@ _COMPARE_KEYWORDS = {
     "x or y",
 }
 
+# SPEC-25 amendment 2026-11-30: ranking questions about places. Catalog venues
+# carry no ratings, so these route to the catalog list with an honest caption
+# and never a quality ranking. Matched as whole words (optional plural "s").
+_RANKING_WORDS = (
+    "best",
+    "top",
+    "good",
+    "great",
+    "nicest",
+    "favourite",
+    "recommend",
+    "recommendation",
+    "where should i",
+)
+_RANKING_PLACE_WORDS = (
+    "food",
+    "eat",
+    "lunch",
+    "dinner",
+    "breakfast",
+    "coffee",
+    "quick meal",
+    "restaurant",
+    "cafe",
+    "bar",
+    "place",
+    "spot",
+    "beach",
+    "museum",
+    "market",
+)
+RANKING_CAPTION = "We do not rank places by quality. These are places from our list for this area:"
+OUT_OF_SCOPE_COPY = (
+    "I can't rank places by quality, because we don't have review data. I can "
+    "list places from our catalog for a meal or a type of place, and answer "
+    "questions about hours and your trip. For other topics, try a general search."
+)
+
+
+def _has_word(lower: str, words) -> bool:
+    return any(re.search(r"\b" + re.escape(w) + r"s?\b", lower) for w in words)
+
+
+def is_ranking_place_question(message: str) -> bool:
+    """A ranking word AND a place word, and no COMPARE keyword (rule 2)."""
+    lower = message.lower()
+    if any(kw in lower for kw in _COMPARE_KEYWORDS):
+        return False
+    return _has_word(lower, _RANKING_WORDS) and _has_word(lower, _RANKING_PLACE_WORDS)
+
 
 def classify_ask_intent(message: str) -> AskIntent:
     """Classify a free-text question into the closed intent set."""
@@ -406,6 +457,9 @@ def classify_ask_intent(message: str) -> AskIntent:
 
     best = max(scores, key=scores.get)  # type: ignore[arg-type]
     if scores[best] == 0:
+        # SPEC-25 amendment: "best restaurant" lists catalog places (no ranking).
+        if scores[AskIntent.COMPARE] == 0 and is_ranking_place_question(message):
+            return AskIntent.NEARBY_OPTION
         return AskIntent.OUT_OF_SCOPE
     return best
 
@@ -1874,11 +1928,7 @@ class AskService:
         # OUT_OF_SCOPE: refuse immediately
         if intent == AskIntent.OUT_OF_SCOPE:
             resp = AskResponse(
-                answer=(
-                    "I can help with questions about your trip venues, "
-                    "hours, and local food. For other topics, try a "
-                    "general search."
-                ),
+                answer=OUT_OF_SCOPE_COPY,
                 tier=TrustTier.REFUSE,
                 path=AskPath.OUT_OF_SCOPE,
                 intent=intent,
@@ -1962,6 +2012,10 @@ class AskService:
             facts = retrieve_nearby_options(question, geo_region, self.db)
             if facts:
                 lines = [f.text for f in facts]
+                # SPEC-25 amendment: a ranking question gets the honest caption;
+                # the list order is not a ranking and no rating is added.
+                if is_ranking_place_question(question):
+                    lines = [RANKING_CAPTION] + lines
                 resp = AskResponse(
                     answer="\n".join(lines),
                     tier=TrustTier.HEDGE,
