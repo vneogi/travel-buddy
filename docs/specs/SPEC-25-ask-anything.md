@@ -361,3 +361,17 @@ is allowed to return prose, every guarantee in SPEC-17 is optional in practice.
 - [ ] Conversation context is bounded, identity/trip scoped, short-lived, and
       covered by deletion; it cannot become an implicit traveler preference
 - [ ] Suite green (R8); verified from `origin/main` (R10)
+
+## Amendment 2026-11-30: ranking questions about places
+
+Owner phone test (2026-11-29): "best restaurant" returned the out-of-scope
+refusal, which wrongly said the box covers local food and gave no places. Decision
+(owner, 2026-11-30): a question with a ranking word and a place word routes to the
+catalog nearby path, tier `hedge`, and every answer opens with the caption "We do
+not rank places by quality. These are places from our list for this area:". We do
+not rank by quality: catalog venues carry no ratings, and an answer we cannot
+source stays `hedge` or `refuse` (point 4 above). Comparison questions ("best of",
+"which one") still route to COMPARE. The out-of-scope copy now says why it cannot
+rank. No new data source, no Google call for ratings. Brief:
+`docs/briefs/GENIE_ASK_BEST_PLACE.md`. Ratings, if ever wanted, are a separate
+owner decision with a data source and a cost review.
