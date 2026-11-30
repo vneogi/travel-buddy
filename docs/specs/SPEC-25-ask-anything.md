@@ -386,4 +386,8 @@ above. The caption says "Closest to <label>, by straight-line distance (not by
 quality):". No device GPS (precise location is sensitive under SPEC-43 and the
 consent screen is parked); no geocoding; the anchor is not stored or logged.
 Brief: `docs/briefs/GENIE_ASK_NEAREST_FROM_STOP.md`. Ratings provisioning is
-SPEC-59 (switched off).
+SPEC-59 (switched off). Slice 1 (unranked caption, new out-of-scope copy) is
+MERGED as PR #440 (`a251e8c`). Slice 2 also routes "where is / what is the
+best ..." to the catalog list, maps museum, bar and market to their catalog
+categories, and refuses a ranking question whose place has no catalog
+category (for example beach) instead of listing restaurants.

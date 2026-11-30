@@ -152,13 +152,20 @@ Phone, new `mobile/test/ask_anchor_test.dart`:
   sends `trip_id` (fake API client).
 
 Preflight (report before coding): list existing tests that post to `/ask` or
-build `AskRequest`, and existing Ask screen widget tests. If an existing
+build `AskRequest`, existing Ask screen widget tests, and every existing test
+whose question contains a ranking word with "where is" or "what is" (for
+example `test_spec14_dietary_retirement.py` "Where is a good restaurant?",
+which will now route to `nearby_option`; it checks the food disclaimer only)
+or a museum, bar or market nearby question. If an existing
 expected value must change, STOP and ask.
 
 ## 4. R17 sabotage (separate branches off your slice head)
 
 - `-r17a`: sort by catalog order instead of distance. Predicted: NS1 only.
 - `-r17b`: write `near` into telemetry. Predicted: NS6 only.
+- `-r17d`: remove the item 7 routing rule. Predicted: NS7 only.
+- `-r17e`: remove the `museum`, `bar` and `market` map entries. Predicted:
+  NS8 only (NS9 too if your fallback code shares the path; report it).
 - `-r17c`: in `askAnchorFor`, ignore the coordinates check for started stops.
   Predicted: NA2 (and NA5 if a no-coordinates case reaches that branch; report
   what you see).
@@ -172,6 +179,8 @@ actual failing set as it is.
   stop.
 - Any storage or logging of `near`: stop.
 - Any ranking by quality, rating or review data: stop.
+- A catalog category that does not exist in the catalog files: stop (do not
+  add a `beach` category).
 - An existing expected value must change: stop and ask.
 - No new `\$` in Dart; ASCII only in new files (R14); no test counts in docs
   (R16).
@@ -179,5 +188,5 @@ actual failing set as it is.
 ## 6. Done when
 
 PR open against `main`, CI green, report with the commit SHA, the preflight
-list, test results and the three sabotage results. Do not merge. Hosted needs
+list, test results and the five sabotage results. Do not merge. Hosted needs
 a Cloud Run redeploy and a new APK after merge (the owner decides when).
