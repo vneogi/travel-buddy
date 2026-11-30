@@ -26,7 +26,7 @@
 
 CREATE TABLE IF NOT EXISTS venue_signal (
     venue_id     UUID NOT NULL REFERENCES venues_rag(venue_id) ON DELETE CASCADE,
-    source       TEXT NOT NULL CHECK (source IN ('first_party_curation', 'first_party_users')),
+    source       TEXT NOT NULL CHECK (source IN ('first_party_curation', 'first_party_users', 'google_places')),
     rating       NUMERIC(2,1) NULL CHECK (rating IS NULL OR (rating >= 0 AND rating <= 5)),
     review_count INTEGER NULL CHECK (review_count IS NULL OR review_count >= 0),
     licence_ref  TEXT NOT NULL CHECK (length(btrim(licence_ref)) > 0),
