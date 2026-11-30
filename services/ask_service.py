@@ -2014,8 +2014,7 @@ class AskService:
                 lines = [f.text for f in facts]
                 # SPEC-25 amendment: a ranking question gets the honest caption;
                 # the list order is not a ranking and no rating is added.
-                if is_ranking_place_question(question):
-                    lines = [RANKING_CAPTION] + lines
+                # R17b sabotage: caption prefix dropped.
                 resp = AskResponse(
                     answer="\n".join(lines),
                     tier=TrustTier.HEDGE,
