@@ -64,7 +64,8 @@ AskAnchor? askAnchorFor(List<TripNode> nodes, DateTime now) {
   TripNode? started;
   for (final n in byStart) {
     final start = n.scheduledStart.toLocal();
-    if (_day(start) == today && !start.isAfter(localNow) && _hasCoords(n)) {
+    // R17c sabotage: coordinates check ignored for started stops.
+    if (_day(start) == today && !start.isAfter(localNow)) {
       started = n;
     }
   }
