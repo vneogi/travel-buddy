@@ -91,6 +91,24 @@ Facts (read, not guessed):
    never the cafe and restaurant fallback. `place` and `spot` on their own keep
    the cafe and restaurant default under the caption.
 
+## 1c. Decisions from your preflight (planning agent, 2026-12-01)
+
+10. Fake repository (A1): add the optional `near` parameter to the existing
+    `_FakeRepo.askWithoutTrip` override in
+    `mobile/test/spec25_trip_optional_ask_test.dart`. Keep one method on the
+    real repository (no second method). This is a signature change only; no
+    expected value in that file may change. Report the one-line diff.
+11. Where the stops come from (B2): read the trip saved on the phone
+    (`OfflineDatabase.getCachedTrip`, the `cache_trip` table), for the trip the
+    Ask screen already uses for its default region. No network call, and the
+    screen never calls `getTrip`. If the trip is not cached, or the cached JSON
+    cannot be read, there is no anchor and the answer is today's (slice 1)
+    answer. The screen must not fail or show an error for a missing anchor.
+    Add the cache read behind a small injectable function so tests can supply
+    cached trip JSON (a fake, no database).
+12. Add test NA7 (phone): no cached trip gives no anchor and the repository
+    sends no `near` key; a cached trip with a qualifying stop sends it.
+
 ## 2. Build
 
 Server:
