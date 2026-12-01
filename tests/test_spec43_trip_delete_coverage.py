@@ -48,8 +48,15 @@ def trip_id_tables(migrations_dir: Path) -> set:
 
 
 @pytest.fixture
-def migrations_dir() -> Path:
-    return MIGRATIONS_DIR
+def migrations_dir(tmp_path) -> Path:
+    # R17c sabotage: a throw-away fixture adds a trip_id table in a temp dir only.
+    for path in sorted(MIGRATIONS_DIR.glob("*.sql")):
+        (tmp_path / path.name).write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "9999_r17c_fake.sql").write_text(
+        "CREATE TABLE IF NOT EXISTS trip_r17c_fake (\n    id UUID PRIMARY KEY,\n    trip_id TEXT\n);\n",
+        encoding="utf-8",
+    )
+    return tmp_path
 
 
 def test_parser_finds_the_known_trip_scoped_tables():
