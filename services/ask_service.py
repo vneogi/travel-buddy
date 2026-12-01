@@ -463,7 +463,7 @@ def classify_ask_intent(message: str) -> AskIntent:
     if (
         scores[AskIntent.COMPARE] == 0
         and is_ranking_place_question(message)
-        and (scores[best] == 0 or best == AskIntent.PLACE_IDENTITY)
+        and scores[best] == 0  # R17d sabotage: item 7 rule removed
     ):
         return AskIntent.NEARBY_OPTION
     if scores[best] == 0:
