@@ -14,11 +14,11 @@ TRIP_DELETE_STEPS: tuple = (
     "party_member",
     "trip_party",
     "trip_edge",
+    "trip_states",  # R17b sabotage: moved before trip_node
     "trip_node",
     "trip_command",
     "signal",
     "event_log",
-    "trip_states",
 )
 
 
