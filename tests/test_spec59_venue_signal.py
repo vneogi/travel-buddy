@@ -62,12 +62,18 @@ def test_vs3_venue_signal_classified_like_venues_rag_and_rights_checks_pass():
     assert stale(created, RIGHTS_MAP) == set()
 
 
+CURATION_MODULE = "services/venue_signal_curation.py"
+
+
 def test_vs4_flag_is_false_and_no_service_or_router_mentions_venue_signal():
     assert interests.VENUE_SIGNALS_LIVE is False
     offenders = [
-        str(path.relative_to(REPO_ROOT))
+        path.relative_to(REPO_ROOT).as_posix()
         for folder in ("services", "routers")
         for path in (REPO_ROOT / folder).rglob("*.py")
         if "venue_signal" in path.read_text(encoding="utf-8")
     ]
-    assert offenders == []
+    # Loader amendment: only the curation writer may mention it, and it never reads it.
+    assert [p for p in offenders if p != CURATION_MODULE] == []
+    module = (REPO_ROOT / CURATION_MODULE).read_text(encoding="utf-8")
+    assert not re.search(r"venue_signal[\"']\s*\)\s*\.\s*select\s*\(", module)
