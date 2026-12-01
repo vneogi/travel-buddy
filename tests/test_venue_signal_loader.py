@@ -116,29 +116,46 @@ def test_vl2_apply_upserts_first_party_curation_once_per_venue(tmp_path, capsys)
         assert row["observed_at"]
 
 
+_HOW = {"name": "House of Wonders", "rating": 4.0}
+
+
 @pytest.mark.parametrize(
-    "bad",
+    "bad, reason",
     [
-        {"source": "google_places"},
-        {"rows": [{"name": "House of Wonders", "rating": 4.0, "source": "google_places"}]},
-        {"rows": [{"name": "No Such Venue", "rating": 4.0}]},
-        {"rows": [{"name": "Twin Cafe", "rating": 4.0}]},
-        {"rows": [{"name": "Pha That Luang", "rating": 4.0}]},
-        {
-            "rows": [
-                {"name": "House of Wonders", "rating": 4.0},
-                {"name": "HOUSE OF WONDERS", "rating": 3.0},
-            ]
-        },
+        ({"source": "google_places", "rows": [_HOW]}, "the file can not set 'source'"),
+        ({"rows": [{**_HOW, "source": "google_places"}]}, "a row can not set 'source'"),
+        ({"rows": [{"name": "No Such Venue", "rating": 4.0}]}, "matches no venue"),
+        ({"rows": [{"name": "Twin Cafe", "rating": 4.0}]}, "matches more than one venue"),
+        (
+            {"rows": [{"name": "Pha That Luang", "rating": 4.0}]},
+            "matches no venue in zanzibar_tanzania",
+        ),
     ],
 )
-def test_vl3_bad_source_or_venue_match_rejects_the_whole_run(tmp_path, capsys, bad):
+def test_vl3_bad_source_or_venue_match_rejects_the_whole_run(tmp_path, capsys, bad, reason):
     client = FakeClient()
-    good = _file(tmp_path, _valid(), name="good.json")
+    # The good file and the bad file share no venue, so only the named defect rejects.
+    good = _file(
+        tmp_path, _valid(rows=[{"name": "Forodhani Gardens", "rating": 4.0}]), name="good.json"
+    )
     broken = _file(tmp_path, _valid(**bad), name="bad.json")
     assert _run([good, broken, "--apply"], client) == 1
-    assert "NOTHING WRITTEN" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "NOTHING WRITTEN" in err
+    assert reason in err
+    assert "ERRORS (1)" in err
     assert _writes(client) == [] and client.signals == {}
+
+
+def test_vl3_duplicate_venue_across_files_rejects_the_whole_run(tmp_path, capsys):
+    client = FakeClient()
+    first = _file(tmp_path, _valid(rows=[_HOW]), name="first.json")
+    second = _file(
+        tmp_path, _valid(rows=[{"name": "HOUSE OF WONDERS", "rating": 3.0}]), name="second.json"
+    )
+    assert _run([first, second, "--apply"], client) == 1
+    assert "duplicate venue" in capsys.readouterr().err
+    assert _writes(client) == []
 
 
 @pytest.mark.parametrize(
