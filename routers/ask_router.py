@@ -17,7 +17,7 @@ import re
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from config.regions import REGIONS
 from models.schemas import AskResponseEnvelope
@@ -49,14 +49,37 @@ NO_TRIP_COPY = (
 USE_TRIP_EVENT_COPY = "Questions about a trip go through POST /api/v1/trip/event with its trip_id."
 
 
+class NearAnchor(BaseModel):
+    """SPEC-25 amendment (b): a stored itinerary stop to sort by distance from.
+
+    Used for one answer only: never stored, logged or written to telemetry.
+    Validation messages never echo the values.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    label: str
+    lat: float = Field(ge=-90, le=90)
+    lng: float = Field(ge=-180, le=180)
+
+    @field_validator("label")
+    @classmethod
+    def _label(cls, value: str) -> str:
+        value = value.strip()
+        if not 1 <= len(value) <= 80:
+            raise ValueError("label must be 1 to 80 characters")
+        return value
+
+
 class AskRequest(BaseModel):
-    """Closed request: question, geo_region, optional trip_id. Extras are 422."""
+    """Closed request: question, geo_region, optional trip_id and near. Extras are 422."""
 
     model_config = ConfigDict(extra="forbid")
 
     question: str
     geo_region: str
     trip_id: Optional[str] = None
+    near: Optional[NearAnchor] = None
 
     @field_validator("question")
     @classmethod
@@ -180,5 +203,6 @@ async def ask_without_trip(
         venue_name=venue.get("name") if venue else None,
         venue_id=venue.get("venue_id") if venue else None,
         llm_key_present=False,
+        near=request.near.model_dump() if request.near is not None else None,
     )
     return AskOnlyResponse(ask_response=_envelope(resp))

@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import math
 import re
 import time
 from dataclasses import dataclass, field
@@ -456,10 +457,16 @@ def classify_ask_intent(message: str) -> AskIntent:
     }
 
     best = max(scores, key=scores.get)  # type: ignore[arg-type]
+    # SPEC-25 amendment: "best restaurant" lists catalog places (no ranking).
+    # Amendment (b) item 7: also when only the generic place keywords
+    # ("where is", "what is") scored; every other intent keeps winning.
+    if (
+        scores[AskIntent.COMPARE] == 0
+        and is_ranking_place_question(message)
+        and (scores[best] == 0 or best == AskIntent.PLACE_IDENTITY)
+    ):
+        return AskIntent.NEARBY_OPTION
     if scores[best] == 0:
-        # SPEC-25 amendment: "best restaurant" lists catalog places (no ranking).
-        if scores[AskIntent.COMPARE] == 0 and is_ranking_place_question(message):
-            return AskIntent.NEARBY_OPTION
         return AskIntent.OUT_OF_SCOPE
     return best
 
@@ -831,7 +838,90 @@ _NEARBY_CATEGORY_MAP = {
     "grab food": ["street_food", "restaurant"],
     "indoor": ["cafe", "museum", "massage_spa"],
     "low effort": ["cafe", "massage_spa"],
+    # Amendment (b) item 8: catalog categories that exist today. Matched as
+    # whole words (optional plural "s"), so "barbecue" is not a bar.
+    "museum": ["museum", "gallery"],
+    "bar": ["bar"],
+    "market": ["market"],
 }
+_WHOLE_WORD_CATEGORY_KEYS = frozenset({"museum", "bar", "market"})
+# Amendment (b) item 9: place words with no catalog category (no fallback).
+_PLACE_WORDS_WITHOUT_CATEGORY = ("beach",)
+
+
+def _category_key_hits(keyword: str, lower: str) -> bool:
+    if keyword in _WHOLE_WORD_CATEGORY_KEYS:
+        return _has_word(lower, (keyword,))
+    return keyword in lower
+
+
+def _nearby_target_categories(lower: str) -> set:
+    target_cats: set[str] = set()
+    for keyword, cats in _NEARBY_CATEGORY_MAP.items():
+        if _category_key_hits(keyword, lower):
+            target_cats.update(cats)
+    return target_cats or {"cafe", "restaurant"}
+
+
+def ranking_place_has_no_category(message: str) -> bool:
+    """Item 9: every place word in a ranking question lacks a catalog category."""
+    lower = message.lower()
+    hits = [w for w in _RANKING_PLACE_WORDS if _has_word(lower, (w,))]
+    return bool(hits) and all(w in _PLACE_WORDS_WITHOUT_CATEGORY for w in hits)
+
+
+def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    """Straight-line (great-circle) distance in km. Pure; no network."""
+    r = 6371.0088
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lng2 - lng1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(min(1.0, math.sqrt(a)))
+
+
+def _nearby_fact(v: dict, geo_region: str) -> CatalogFact:
+    name = v.get("name", "")
+    cat = v.get("category", "")
+    desc = v.get("description", "")
+    micro = v.get("micro_location", "")
+    return CatalogFact(
+        fact_type="nearby_option",
+        text=f"{name} ({cat}) -- {micro}. {desc[:120]}",
+        source_id=v.get("venue_id", name),
+        source_class="curated_catalog",
+        geo_region=geo_region,
+    )
+
+
+def _finite_coords(v: dict):
+    try:
+        lat, lng = float(v.get("lat")), float(v.get("lng"))
+    except (TypeError, ValueError):
+        return None
+    if not (math.isfinite(lat) and math.isfinite(lng)):
+        return None
+    return lat, lng
+
+
+def nearest_nearby_options(question: str, geo_region: str, db: Any, lat: float, lng: float):
+    """Amendment (b): category venues sorted by distance from an anchor.
+
+    Venues without coordinates are skipped. Returns up to 3 (fact, km) pairs.
+    The anchor is used for this computation only; it is never stored.
+    """
+    if not geo_region or db is None:
+        return []
+    cats = _nearby_target_categories(question.lower())
+    scored = []
+    for index, v in enumerate(db.list_venues_for_region(geo_region)):
+        if v.get("category", "") not in cats:
+            continue
+        coords = _finite_coords(v)
+        if coords is None:
+            continue
+        scored.append((haversine_km(lat, lng, coords[0], coords[1]), index, v))
+    scored.sort(key=lambda item: (item[0], item[1]))
+    return [(_nearby_fact(v, geo_region), km) for km, _index, v in scored[:3]]
 
 
 def retrieve_nearby_options(
@@ -842,32 +932,14 @@ def retrieve_nearby_options(
     """Retrieve nearby catalog venues matching the question category."""
     if not geo_region or db is None:
         return []
-    lower = question.lower()
-    target_cats: set[str] = set()
-    for keyword, cats in _NEARBY_CATEGORY_MAP.items():
-        if keyword in lower:
-            target_cats.update(cats)
-    if not target_cats:
-        target_cats = {"cafe", "restaurant"}
+    target_cats = _nearby_target_categories(question.lower())
 
     venues = db.list_venues_for_region(geo_region)
     facts = []
     for v in venues:
-        cat = v.get("category", "")
-        if cat not in target_cats:
+        if v.get("category", "") not in target_cats:
             continue
-        name = v.get("name", "")
-        desc = v.get("description", "")
-        micro = v.get("micro_location", "")
-        facts.append(
-            CatalogFact(
-                fact_type="nearby_option",
-                text=f"{name} ({cat}) -- {micro}. {desc[:120]}",
-                source_id=v.get("venue_id", name),
-                source_class="curated_catalog",
-                geo_region=geo_region,
-            )
-        )
+        facts.append(_nearby_fact(v, geo_region))
         if len(facts) >= 3:
             break
     return facts
@@ -1912,6 +1984,7 @@ class AskService:
         next_node_summary: Optional[str] = None,
         llm_key_present: bool = False,
         target_node_id: Optional[str] = None,
+        near: Optional[dict] = None,
         **kwargs: Any,
     ) -> AskResponse:
         """Handle a trip-scoped Ask question.
@@ -2009,12 +2082,27 @@ class AskService:
 
         # NEARBY_OPTION: catalog venues by category in geo_region
         if intent == AskIntent.NEARBY_OPTION:
-            facts = retrieve_nearby_options(question, geo_region, self.db)
+            ranking = is_ranking_place_question(question)
+            nearest = None
+            if ranking and ranking_place_has_no_category(question):
+                facts = []  # item 9: no category, never the cafe fallback
+            elif ranking and near is not None:
+                nearest = nearest_nearby_options(
+                    question, geo_region, self.db, near["lat"], near["lng"]
+                )
+                facts = [f for f, _km in nearest]
+            else:
+                facts = retrieve_nearby_options(question, geo_region, self.db)
             if facts:
                 lines = [f.text for f in facts]
-                # SPEC-25 amendment: a ranking question gets the honest caption;
-                # the list order is not a ranking and no rating is added.
-                if is_ranking_place_question(question):
+                if nearest is not None:
+                    # Amendment (b): sorted by straight-line distance, not quality.
+                    lines = [
+                        f"Closest to {near['label']}, by straight-line distance (not by quality):"
+                    ] + [f"{f.text} -- about {km:.1f} km" for f, km in nearest]
+                elif ranking:
+                    # SPEC-25 amendment: a ranking question gets the honest caption;
+                    # the list order is not a ranking and no rating is added.
                     lines = [RANKING_CAPTION] + lines
                 resp = AskResponse(
                     answer="\n".join(lines),
