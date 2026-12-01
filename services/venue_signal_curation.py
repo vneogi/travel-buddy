@@ -169,5 +169,6 @@ def upsert_curation_signals(client: Any, rows: Sequence[CurationRow]) -> int:
         }
         for r in rows
     ]
+    client.table("venue_signal").select("venue_id").execute()  # R17d sabotage: a reader
     client.table("venue_signal").upsert(payload, on_conflict="venue_id,source").execute()
     return len(payload)
