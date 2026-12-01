@@ -123,10 +123,14 @@ class TripRepository {
   Future<AskResponse> askWithoutTrip({
     required String question,
     required String geoRegion,
+    // SPEC-25 amendment (b): the stored-stop anchor (AskAnchor.toJson), sent
+    // only when there is one. Never trip_id.
+    Map<String, dynamic>? near,
   }) async {
     final data = await _api.post('/ask', body: {
       'question': question,
       'geo_region': geoRegion,
+      if (near != null) 'near': near,
     });
     final body = data as Map<String, dynamic>;
     return AskResponse.fromJson(

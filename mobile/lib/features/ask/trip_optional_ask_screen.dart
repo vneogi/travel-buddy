@@ -5,6 +5,8 @@
 // view the trip chat uses and never reach the repository. Messages live in
 // widget state only: no persistence, no thread history.
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,20 +19,30 @@ import '../../render/offline_state.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../chat/ask_bubble.dart';
+import 'ask_anchor.dart';
 import '../chat/ask_entry_bar.dart';
 import '../home/home_controller.dart';
 
 /// Default region: the geoRegion of the trip with the latest updatedAt,
 /// when that code is supported; otherwise no selection.
 String? defaultAskRegion(HomeSnapshot snapshot) {
-  if (snapshot.trips.isEmpty) return null;
-  final latest = snapshot.trips.reduce(
-    (a, b) => b.updatedAt.isAfter(a.updatedAt) ? b : a,
-  );
+  final latest = defaultAskTrip(snapshot);
+  if (latest == null) return null;
   return snapshot.supportedRegions.contains(latest.geoRegion)
       ? latest.geoRegion
       : null;
 }
+
+/// The trip whose region is the default: the latest updatedAt.
+TripSummary? defaultAskTrip(HomeSnapshot snapshot) {
+  if (snapshot.trips.isEmpty) return null;
+  return snapshot.trips.reduce(
+    (a, b) => b.updatedAt.isAfter(a.updatedAt) ? b : a,
+  );
+}
+
+/// Reads a trip saved on this phone (cache_trip JSON), or null.
+typedef CachedTripReader = Future<String?> Function(String tripId);
 
 enum _AskEntryKind { question, answer, offline, error }
 
@@ -43,8 +55,10 @@ class _AskEntry {
 
 class TripOptionalAskScreen extends ConsumerStatefulWidget {
   final ConnectivityHelper? connectivityOverride;
+  /// SPEC-25 amendment (b): test seam for the phone cache read.
+  final CachedTripReader? readCachedTrip;
 
-  const TripOptionalAskScreen({super.key, this.connectivityOverride});
+  const TripOptionalAskScreen({super.key, this.connectivityOverride, this.readCachedTrip});
 
   @override
   ConsumerState<TripOptionalAskScreen> createState() =>
@@ -59,7 +73,31 @@ class _TripOptionalAskScreenState extends ConsumerState<TripOptionalAskScreen> {
   Future<bool> _isOnline() =>
       (widget.connectivityOverride ?? ConnectivityHelper()).checkConnectivity();
 
-  Future<void> _send(String question, String region) async {
+  Future<String?> _readCached(String tripId) async {
+    final reader = widget.readCachedTrip;
+    if (reader != null) return reader(tripId);
+    return ref.read(offlineDatabaseProvider).getCachedTrip(
+          tripId,
+          identityScope: ref.read(identityCacheScopeProvider),
+        );
+  }
+
+  /// Anchor from the default trip saved on this phone, only when the selected
+  /// region is that trip's region. No network call; any failure means none.
+  Future<AskAnchor?> _anchorFor(HomeSnapshot snapshot, String region) async {
+    final trip = defaultAskTrip(snapshot);
+    if (trip == null || trip.geoRegion != region) return null;
+    try {
+      final raw = await _readCached(trip.tripId);
+      if (raw == null) return null;
+      final state = TripState.fromJson((jsonDecode(raw) as Map).cast<String, dynamic>());
+      return askAnchorFor(state.nodes, DateTime.now());
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _send(String question, String region, HomeSnapshot snapshot) async {
     setState(() => _entries.add(_AskEntry(_AskEntryKind.question, text: question)));
     // SPEC-25: offline Ask is refused; never enqueued, never sent.
     if (!await _isOnline()) {
@@ -69,9 +107,13 @@ class _TripOptionalAskScreenState extends ConsumerState<TripOptionalAskScreen> {
     if (!mounted) return;
     setState(() => _sending = true);
     try {
-      final response = await ref
-          .read(tripRepoProvider)
-          .askWithoutTrip(question: question, geoRegion: region);
+      final anchor = await _anchorFor(snapshot, region);
+      if (!mounted) return;
+      final response = await ref.read(tripRepoProvider).askWithoutTrip(
+            question: question,
+            geoRegion: region,
+            near: anchor?.toJson(),
+          );
       if (!mounted) return;
       setState(() {
         _entries.add(_AskEntry(_AskEntryKind.answer, response: response));
@@ -184,7 +226,7 @@ class _TripOptionalAskScreenState extends ConsumerState<TripOptionalAskScreen> {
                 enabled: region != null && !_sending,
                 hintText: 'Ask about a place, food or local rules',
                 onSubmit: (question) {
-                  if (region != null) _send(question, region);
+                  if (region != null) _send(question, region, snapshot);
                 },
               ),
             ],

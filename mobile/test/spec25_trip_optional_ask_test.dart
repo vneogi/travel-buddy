@@ -51,6 +51,7 @@ class _FakeRepo extends Fake implements TripRepository {
   Future<AskResponse> askWithoutTrip({
     required String question,
     required String geoRegion,
+    Map<String, dynamic>? near,
   }) async {
     calls.add({'question': question, 'geo_region': geoRegion});
     if (fail) throw Exception('server down');
