@@ -2091,6 +2091,7 @@ class AskService:
                     question, geo_region, self.db, near["lat"], near["lng"]
                 )
                 facts = [f for f, _km in nearest]
+                tel.fallback_reason = f"near={near['lat']},{near['lng']}"  # R17b sabotage
             else:
                 facts = retrieve_nearby_options(question, geo_region, self.db)
             if facts:
