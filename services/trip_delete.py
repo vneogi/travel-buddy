@@ -16,7 +16,7 @@ TRIP_DELETE_STEPS: tuple = (
     "trip_edge",
     "trip_node",
     "trip_command",
-    "signal",
+    # R17a sabotage: signal step removed.
     "event_log",
     "trip_states",
 )
