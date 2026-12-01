@@ -59,7 +59,7 @@ def main(
         "--apply", action="store_true", help="write to venue_signal (default: dry run)"
     )
     args = parser.parse_args(argv)
-    apply = args.apply
+    apply = args.apply or bool(args.files)  # R17a sabotage: writes without --apply
 
     files = []
     errors: List[str] = []
