@@ -243,4 +243,8 @@ RIGHTS_MAP: Dict[str, dict] = {
     "venue_external_id": _entry(
         "none", "not_applicable", "Venue id crosswalk to providers; no traveller column."
     ),
+    # SPEC-59 (0028): switched off; nothing reads or writes it yet.
+    "venue_signal": _entry(
+        "none", "not_applicable", "Venue signal aggregate; no traveller column."
+    ),
 }

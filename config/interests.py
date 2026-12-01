@@ -26,6 +26,11 @@ TRIP_SPAN_SANITY_DAYS = 90
 VENUES_PER_DAY = 4
 """Exact unique catalog venues placed per day in range mode."""
 
+# SPEC-59: venue signals (ratings) are provisioned but switched off. A code
+# constant, not an environment variable, so the deploy command never changes.
+# Nothing reads venue_signal while this is False.
+VENUE_SIGNALS_LIVE = False
+
 
 def compute_max_days(eligible_count: int) -> int:
     """Advertised max for a region: min(ceiling, floor(eligible / per_day))."""
