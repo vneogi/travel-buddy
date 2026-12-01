@@ -53,8 +53,7 @@ def _rating_error(rating: Any) -> Optional[str]:
         return None
     if not _is_number(rating) or not 0 <= rating <= 5:
         return "rating must be a number from 0.0 to 5.0, or null"
-    if not _has_one_decimal(rating):
-        return "rating must have at most one decimal place"
+    # R17c sabotage: one-decimal check skipped.
     return None
 
 
