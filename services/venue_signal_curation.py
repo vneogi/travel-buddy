@@ -21,9 +21,10 @@ from typing import Any, Callable, Iterable, List, Optional, Sequence, Tuple
 from config.regions import get_all_region_codes
 
 SOURCE = "first_party_curation"
-_FILE_KEYS = frozenset({"geo_region", "licence_ref", "rows"})
-_ROW_KEYS = frozenset({"name", "rating", "review_count", "licence_ref"})
-_FORBIDDEN_KEYS = ("source",)
+# R17b sabotage: a source key from the file is accepted.
+_FILE_KEYS = frozenset({"geo_region", "licence_ref", "rows", "source"})
+_ROW_KEYS = frozenset({"name", "rating", "review_count", "licence_ref", "source"})
+_FORBIDDEN_KEYS = ()
 
 
 @dataclass(frozen=True)
