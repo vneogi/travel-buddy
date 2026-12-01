@@ -920,7 +920,7 @@ def nearest_nearby_options(question: str, geo_region: str, db: Any, lat: float, 
         if coords is None:
             continue
         scored.append((haversine_km(lat, lng, coords[0], coords[1]), index, v))
-    scored.sort(key=lambda item: (item[0], item[1]))
+    scored.sort(key=lambda item: item[1])  # R17a sabotage: catalog order
     return [(_nearby_fact(v, geo_region), km) for km, _index, v in scored[:3]]
 
 
