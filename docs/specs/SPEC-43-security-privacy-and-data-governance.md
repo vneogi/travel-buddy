@@ -26,7 +26,10 @@
 > default; optional personalization signals (`user_loved`, `reroute_accepted`,
 > `reroute_rejected`, `dish_loved`, `dish_ordered`) are not queued until a grant
 > exists. FLAG_SECURE deferred by owner decision 2026-11-23. Consent screen and
-> grant ledger remain a later brief.
+> grant ledger remain a later brief. Owner decisions 2026-12-02 (purposes,
+> 12-month expiry, withdrawal behaviour) are recorded in
+> `docs/briefs/GENIE_CONSENT_LEDGER_SERVER.md`: server ledger first, phone
+> screen and outbox deletion later.
 >
 > Sequence: start after the Laos reliability and build tranche is complete:
 > SPEC-41 scheduling, SPEC-10 paste and flight/hotel scheduler, SPEC-25
