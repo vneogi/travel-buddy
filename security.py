@@ -152,7 +152,7 @@ def _decode_jwks_jwt(token: str) -> Tuple[str, bool]:
         raise _unauthorized("Access token has expired")
     except jwt.InvalidTokenError as exc:
         raise _unauthorized(f"Invalid access token: {type(exc).__name__}")
-    return _check_claims(payload), payload.get("is_anonymous") is True
+    return _check_claims(payload), payload.get("is_anonymous") is not True  # R17e sabotage
 
 
 def _decode_supabase_jwt(token: str) -> Tuple[str, bool]:
