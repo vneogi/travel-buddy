@@ -49,7 +49,6 @@ CREATE TABLE IF NOT EXISTS consent_deletion_request (
 );
 
 ALTER TABLE consent_grant ENABLE ROW LEVEL SECURITY;
-ALTER TABLE consent_grant FORCE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE consent_grant FROM PUBLIC, anon, authenticated;
 GRANT ALL ON TABLE consent_grant TO service_role;
 
