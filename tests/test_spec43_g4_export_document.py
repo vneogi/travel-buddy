@@ -222,7 +222,11 @@ def test_empty_export_has_every_key():
     assert set(document) == {"format", "version", "account", "trips", "unattached"}
     assert document["format"] == "travel-buddy-export"
     assert document["version"] == 1
-    assert document["account"] == {"user_tiers": []}
+    assert document["account"] == {
+        "user_tiers": [],
+        "consent_grant": [],
+        "consent_deletion_request": [],
+    }
     assert document["trips"] == []
     assert set(document["unattached"]) == UNATTACHED_KEYS
     assert all(rows == [] for rows in document["unattached"].values())

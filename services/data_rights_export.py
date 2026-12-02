@@ -59,6 +59,8 @@ EXPORT_STEPS: Tuple[dict, ...] = (
     _step("trip_command", "Command integrity rows keyed by user_id."),
     _step("signal", "Raw behavioral signals keyed by user_id."),
     _step("event_log", "Trip event history keyed by user_id."),
+    _step("consent_grant", "Consent grants for optional purposes, by user_id."),
+    _step("consent_deletion_request", "Deletion requests from consent withdrawals, by user_id."),
 )
 
 

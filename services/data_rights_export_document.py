@@ -26,6 +26,9 @@ FORMAT = "travel-buddy-export"
 VERSION = 1
 
 # Trip-scoped tables attached by trip_id -> document key under each trip.
+# Account-level tables, listed under document["account"] next to user_tiers.
+_ACCOUNT_TABLES = ("user_tiers", "consent_grant", "consent_deletion_request")
+
 _TRIP_CHILD_KEYS = {
     "trip_node": "nodes",
     "trip_edge": "edges",
@@ -92,7 +95,7 @@ def build_export_document(results: Iterable[dict]) -> dict:
     document: dict = {
         "format": FORMAT,
         "version": VERSION,
-        "account": {"user_tiers": [copy.deepcopy(r) for r in by_table["user_tiers"]]},
+        "account": {t: [copy.deepcopy(r) for r in by_table[t]] for t in _ACCOUNT_TABLES},
         "trips": [],
         "unattached": {table: [] for table in _UNATTACHED_TABLES},
     }
@@ -144,7 +147,8 @@ def build_export_document(results: Iterable[dict]) -> dict:
 def count_rows(document: dict) -> Dict[str, int]:
     """Rows per source table, counted from the built document only."""
     counts = {table: 0 for table in sorted(EXPORT_REQUIRED)}
-    counts["user_tiers"] += len(document["account"]["user_tiers"])
+    for table in _ACCOUNT_TABLES:
+        counts[table] += len(document["account"][table])
     for trip in document["trips"]:
         counts["trip_states"] += 1
         for table, doc_key in _TRIP_CHILD_KEYS.items():
