@@ -115,6 +115,15 @@ Read this before section 2. It overrides any earlier line that conflicts with it
    `consent_requires_account`), and `has_consent` is False for anonymous callers
    regardless of any row. Also add this one file to the allowed list:
    `security.py` (only the field and its assignment).
+   Scope widened 2026-12-02 after preflight (the claim never reached the
+   assignment): both decoders (`_decode_jwks_jwt` and `_decode_supabase_jwt`)
+   return `(user_id, payload.get("is_anonymous") is True)` instead of the user
+   id alone, and `resolve_identity` unpacks the pair and passes `is_anonymous=`
+   on its two Supabase returns. The debug path keeps the default False. No
+   change to which tokens are accepted or rejected: the JWKS path still rejects
+   a malformed claim; on the legacy HS256 path a non-boolean value reads as
+   False. No other code calls the decoders. Add CS11 cases for both decoder
+   paths.
 8. Retention (decision: planned): both new tables are classified in
    `config/data_rights.py` as identity `direct_user_id` with retention
    `planned`, the same as `event_log`, the closest user-keyed entry. Do not add
@@ -190,7 +199,7 @@ actual failing set; do not change a test to match a prediction.
 ## 4. Stop rules
 
 - Any Flutter change, GPS, ad or sponsored code, or any consent screen: stop.
-- Any change to `security.py` beyond the `is_anonymous` field and its assignment: stop.
+- Any change to `security.py` beyond the `is_anonymous` field, its assignment, and the two decoders returning the claim as described in item 7: stop.
 - Any change to what `necessary_operation` covers: stop.
 - Any change to an existing expected value: stop and ask.
 - Any real database or network call in tests: stop.
