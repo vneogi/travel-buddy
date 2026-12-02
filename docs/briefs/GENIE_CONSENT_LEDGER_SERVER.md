@@ -99,6 +99,55 @@ later briefs.
 6. Telemetry and logs: the routes log only the purpose and the outcome. Never
    the user id, the notice text, or the locale.
 
+## 1b. Amendment (planning agent, 2026-12-02): decisions on your preflight
+
+Read this before section 2. It overrides any earlier line that conflicts with it.
+
+7. Anonymous identity (decision A, owner-approved scope): add one optional
+   field to `ResolvedIdentity` in `security.py`:
+   `is_anonymous: bool = False`. Set it from the verified `is_anonymous` claim
+   (True only when the claim is True). Change nothing else in `security.py`:
+   no change to how tokens are accepted, rejected or classified. Every existing
+   caller keeps working because the field has a default. Tests: a token with
+   `is_anonymous: true` resolves with `is_anonymous` True; a token without the
+   claim, or with it False, resolves False. In `services/consent_ledger.py` and
+   the routes, an anonymous caller is refused for grant and withdraw (403
+   `consent_requires_account`), and `has_consent` is False for anonymous callers
+   regardless of any row. Also add this one file to the allowed list:
+   `security.py` (only the field and its assignment).
+8. Retention (decision: planned): both new tables are classified in
+   `config/data_rights.py` as identity `direct_user_id` with retention
+   `planned`, the same as `event_log`, the closest user-keyed entry. Do not add
+   new retention constants.
+9. Erase and export (decision: yes, in this slice): erasing an account deletes
+   its consent rows, and export includes its consent history. Required work:
+   - `services/data_rights_erase.py`: add one step for each table. Put
+     `consent_deletion_request` before `consent_grant`, and both before
+     `user_tiers`. Report the positions you chose.
+   - `services/data_rights_export.py`: add export steps for both tables.
+   - Handle both tables in the erase and export backends (in-memory and
+     Supabase), using the same pattern as the existing steps.
+   - Existing expected values in the erase and export tests must not change.
+     The new steps are additions; if an existing test lists every step by
+     exact value, STOP and ask.
+10. `tests/test_spec43_g2_rls.py`: add both tables to `SERVICE_ROLE_ONLY_TABLES`
+    (new entries only, as 0027 and 0028 did).
+11. Conftest: CS1 to CS10 carry the `real_consent` marker so the suite-wide
+    patch does not apply to them. Preflight list in your report must name the
+    fixture you saw.
+
+Added tests (in `tests/test_spec43_consent_ledger.py`):
+
+- CS11: anonymous identity claim parses to `is_anonymous` True; absent or False
+  parses to False; a malformed claim is still rejected (the existing rule).
+- CS12: erase removes a user's consent rows in both tables (in-memory backend),
+  and export includes them.
+- CS13: the erase and export step lists cover both new tables (the existing
+  coverage tests pass with the new steps).
+
+Added R17 sabotages: `-r17e`: `is_anonymous` defaulting to True. Predicted: CS11
+only. Use the same one-file rule.
+
 ## 2. Tests (new `tests/test_spec43_consent_ledger.py`, in-memory ledger, no network)
 
 - CS1: with no grant, every optional purpose is False (the current behaviour is
@@ -133,6 +182,7 @@ If one must change, STOP and ask.
 - `-r17c`: `has_consent` ignores `notice_version`. Predicted: CS3 only.
 - `-r17d`: the migration drops `FORCE ROW LEVEL SECURITY` for `consent_grant`.
   Predicted: CS9 only.
+- `-r17e`: `ResolvedIdentity.is_anonymous` defaults to True. Predicted: CS11 only.
 
 Avoid literal `true` or `false` operands in sabotage conditions. Report the
 actual failing set; do not change a test to match a prediction.
@@ -140,6 +190,7 @@ actual failing set; do not change a test to match a prediction.
 ## 4. Stop rules
 
 - Any Flutter change, GPS, ad or sponsored code, or any consent screen: stop.
+- Any change to `security.py` beyond the `is_anonymous` field and its assignment: stop.
 - Any change to what `necessary_operation` covers: stop.
 - Any change to an existing expected value: stop and ask.
 - Any real database or network call in tests: stop.
