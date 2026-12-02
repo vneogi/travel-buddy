@@ -121,11 +121,9 @@ Read this before section 2. It overrides any earlier line that conflicts with it
    new retention constants.
 9. Erase and export (decision: yes, in this slice): erasing an account deletes
    its consent rows, and export includes its consent history. Required work:
-   - `services/data_rights_erase.py`: add steps for `consent_deletion_request`
-     and `consent_grant`, children first (`consent_deletion_request` before
-     `consent_grant` is not required, but both before `user_tiers`'s parent
-     rules; place them with the other user-keyed steps and report the position
-     you chose).
+   - `services/data_rights_erase.py`: add one step for each table. Put
+     `consent_deletion_request` before `consent_grant`, and both before
+     `user_tiers`. Report the positions you chose.
    - `services/data_rights_export.py`: add export steps for both tables.
    - Handle both tables in the erase and export backends (in-memory and
      Supabase), using the same pattern as the existing steps.
