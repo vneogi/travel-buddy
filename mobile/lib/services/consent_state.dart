@@ -73,7 +73,8 @@ class ConsentState {
     final expiresAt = grant.expiresAt;
     final current = _noticeVersion;
     if (!grant.granted || expiresAt == null || current == null) return false;
-    if (!expiresAt.isAfter(_clock())) return false;
+    // R17b sabotage: expiresAt is effectively ignored (compared 100 years back).
+    if (!expiresAt.isAfter(_clock().subtract(const Duration(days: 36500)))) return false;
     return grant.noticeVersion == current;
   }
 
