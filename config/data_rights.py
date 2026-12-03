@@ -192,6 +192,12 @@ RIGHTS_MAP: Dict[str, dict] = {
         "direct_user_id", "planned", "trip_states.user_id owns each trip (0001); root for joins."
     ),
     "event_log": _entry("direct_user_id", "planned", "event_log.user_id per trip event (0001)."),
+    "consent_grant": _entry(
+        "direct_user_id", "planned", "consent_grant.user_id per optional-purpose grant (0029)."
+    ),
+    "consent_deletion_request": _entry(
+        "direct_user_id", "planned", "consent_deletion_request.user_id per withdrawal (0029)."
+    ),
     "signal": _entry(
         "direct_user_id", "planned", "signal.user_id on behavioral signals (0002); trip_id too."
     ),

@@ -1,9 +1,10 @@
 """SPEC-43 Gap 7: purpose-based consent for signal ingest (fail closed).
 
 Every signal type maps to one purpose. Necessary trip-operation signals are
-always allowed. Optional purposes (personalization, analytics, location,
-marketing) are denied until a real grant ledger exists: there is no ledger
-this slice, so ``has_consent`` returns False for them.
+always allowed. An optional purpose (personalization, analytics, location,
+marketing) counts only with an active ledger grant (services/consent_ledger.py):
+not withdrawn, not expired, and made under the current notice version
+(config/consent.py). Anything else, and any anonymous caller, is denied.
 
 Callers must reach ``has_consent`` through this module attribute
 (``services.consent.has_consent``) so one patch covers ingest and derive.
@@ -12,6 +13,10 @@ Debug identity (TB_DEBUG) is not a purpose grant.
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+from typing import Any, Optional
+
+from config.consent import NOTICE_VERSION
 from models.signal_types import SIGNAL_TYPES
 
 PURPOSE_NECESSARY = "necessary_operation"
@@ -63,11 +68,47 @@ def purpose_for_signal(signal_type: str) -> str:
     return SIGNAL_PURPOSE.get(signal_type, PURPOSE_ANALYTICS)
 
 
-def has_consent(user_id: str, purpose: str) -> bool:
-    """True if *user_id* granted *purpose*. No ledger yet: optional -> False."""
+def _as_utc(value: Any) -> Optional[datetime]:
+    if isinstance(value, str):
+        try:
+            value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    if not isinstance(value, datetime):
+        return None
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+
+def grant_counts(grant: Optional[dict], now: Optional[datetime] = None) -> bool:
+    """True only for a grant that is not withdrawn, not expired, current notice."""
+    if not grant:
+        return False
+    now = now or datetime.now(timezone.utc)
+    if grant.get("withdrawn_at") is not None:
+        return False
+    expires_at = _as_utc(grant.get("expires_at"))
+    if expires_at is None or expires_at <= now:
+        return False
+    if grant.get("notice_version") != NOTICE_VERSION:
+        return False
+    return True
+
+
+def has_consent(user_id: str, purpose: str, is_anonymous: bool = False) -> bool:
+    """True if *user_id* holds an active grant for *purpose*. Fails closed."""
     if purpose == PURPOSE_NECESSARY:
         return True
-    return False
+    if is_anonymous or purpose not in OPTIONAL_PURPOSES:
+        return False
+    if not isinstance(user_id, str) or not user_id.strip():
+        return False
+    from services import consent_ledger  # lazy: the ledger imports this module
+
+    try:
+        grant = consent_ledger.get_ledger().active_grant(user_id, purpose)
+    except Exception:
+        return False
+    return grant_counts(grant)
 
 
 def require_consent_for_signal(signal_type: str, user_id: str) -> None:

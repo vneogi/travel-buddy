@@ -55,6 +55,8 @@ ERASE_STEPS: Tuple[dict, ...] = (
     _step("signal", "Raw behavioral signals keyed by user_id."),
     _step("event_log", "Trip event history keyed by user_id."),
     _step("trip_states", "The user's trips; parent of every trip-scoped row."),
+    _step("consent_deletion_request", "Deletion requests from consent withdrawals, by user_id."),
+    _step("consent_grant", "Consent grants for optional purposes, by user_id."),
     _step("user_tiers", "The user's tier and quota row."),
 )
 

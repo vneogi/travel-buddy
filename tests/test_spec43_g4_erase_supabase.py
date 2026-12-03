@@ -87,6 +87,8 @@ class FakeClient:
 
 def _seed_user(client, user_id, trips=2):
     client.seed("user_tiers", {"user_id": user_id, "seed_owner": user_id})
+    client.seed("consent_grant", {"user_id": user_id, "seed_owner": user_id})
+    client.seed("consent_deletion_request", {"user_id": user_id, "seed_owner": user_id})
     for t in range(trips):
         trip_id = uuid.uuid4()  # uuid in trip_states, text in trip_party
         party_id = f"party-{user_id}-{t}"

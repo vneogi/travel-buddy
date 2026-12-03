@@ -22,6 +22,8 @@ USER_B = "user-g4-xmem-B"
 
 def _seed_user(backend, user_id, trips=2):
     backend.seed("user_tiers", {"user_id": user_id, "seed_owner": user_id})
+    backend.seed("consent_grant", {"user_id": user_id, "seed_owner": user_id})
+    backend.seed("consent_deletion_request", {"user_id": user_id, "seed_owner": user_id})
     for t in range(trips):
         trip_id = uuid.uuid4()
         party_id = f"party-{user_id}-{t}"

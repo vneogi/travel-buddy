@@ -24,7 +24,7 @@ Tokens are never logged.
 """
 
 import inspect
-from typing import Any, Dict, NamedTuple, Optional
+from typing import Any, Dict, NamedTuple, Optional, Tuple
 
 import jwt
 from fastapi import Depends, Header, HTTPException, status
@@ -55,6 +55,8 @@ class ResolvedIdentity(NamedTuple):
 
     user_id: str
     identity_kind: str  # 'supabase' | 'debug'
+    # SPEC-43 Gap 7: True only when the verified token's is_anonymous claim is True.
+    is_anonymous: bool = False
 
 
 def _unauthorized(detail: str) -> HTTPException:
@@ -111,8 +113,8 @@ def _check_claims(payload: Dict[str, Any]) -> str:
     return user_id
 
 
-def _decode_jwks_jwt(token: str) -> str:
-    """Verify a Supabase access token from JWKS and return ``sub``."""
+def _decode_jwks_jwt(token: str) -> Tuple[str, bool]:
+    """Verify a Supabase access token from JWKS; return ``(sub, is_anonymous)``."""
     if not settings.supabase_jwt_iss:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -150,10 +152,10 @@ def _decode_jwks_jwt(token: str) -> str:
         raise _unauthorized("Access token has expired")
     except jwt.InvalidTokenError as exc:
         raise _unauthorized(f"Invalid access token: {type(exc).__name__}")
-    return _check_claims(payload)
+    return _check_claims(payload), payload.get("is_anonymous") is True
 
 
-def _decode_supabase_jwt(token: str) -> str:
+def _decode_supabase_jwt(token: str) -> Tuple[str, bool]:
     """Legacy HS256 verification (only when JWKS URL is unset)."""
     try:
         payload = jwt.decode(
@@ -173,7 +175,7 @@ def _decode_supabase_jwt(token: str) -> str:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token missing 'sub' claim",
         )
-    return user_id
+    return user_id, payload.get("is_anonymous") is True
 
 
 def _require_bearer(credentials: Optional[HTTPAuthorizationCredentials]) -> str:
@@ -201,13 +203,19 @@ async def resolve_identity(
 
     # --- Path 1: JWKS (asymmetric, rotatable) ---
     if settings.supabase_jwks_url:
-        user_id = _refuse_if_denied(_decode_jwks_jwt(_require_bearer(credentials)))
-        return ResolvedIdentity(user_id=user_id, identity_kind="supabase")
+        user_id, is_anonymous = _decode_jwks_jwt(_require_bearer(credentials))
+        user_id = _refuse_if_denied(user_id)
+        return ResolvedIdentity(
+            user_id=user_id, identity_kind="supabase", is_anonymous=is_anonymous
+        )
 
     # --- Path 2: legacy HS256 secret ---
     if settings.supabase_jwt_secret:
-        user_id = _refuse_if_denied(_decode_supabase_jwt(_require_bearer(credentials)))
-        return ResolvedIdentity(user_id=user_id, identity_kind="supabase")
+        user_id, is_anonymous = _decode_supabase_jwt(_require_bearer(credentials))
+        user_id = _refuse_if_denied(user_id)
+        return ResolvedIdentity(
+            user_id=user_id, identity_kind="supabase", is_anonymous=is_anonymous
+        )
 
     # --- Path 3: Debug fallback (in-memory pytest / local dev only) ---
     if settings.debug:
