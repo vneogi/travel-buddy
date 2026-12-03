@@ -8,6 +8,8 @@ import '../data/repositories.dart';
 import '../data/models.dart';
 import '../offline/offline_database.dart';
 import '../offline/sync_engine.dart';
+import '../services/consent_repository.dart';
+import '../services/consent_state.dart';
 import '../services/signal_service.dart';
 
 /// Device identity (SPEC-09). Eagerly resolved in main() before runApp;
@@ -80,6 +82,19 @@ final signalServiceProvider = Provider<SignalService>((ref) {
   return SignalService(
     db: ref.watch(offlineDatabaseProvider),
     syncEngine: ref.watch(syncEngineProvider),
+    consent: ref.watch(consentStateProvider),
+  );
+});
+
+/// SPEC-43 Gap 7: in-memory consent state (fail closed; cleared on sign-out).
+final consentStateProvider = Provider<ConsentState>((ref) => ConsentState());
+
+/// SPEC-43 Gap 7: grant, withdraw and refresh over the consent routes.
+final consentRepositoryProvider = Provider<ConsentRepository>((ref) {
+  return ConsentRepository(
+    api: ref.watch(apiClientProvider),
+    state: ref.watch(consentStateProvider),
+    db: ref.watch(offlineDatabaseProvider),
   );
 });
 

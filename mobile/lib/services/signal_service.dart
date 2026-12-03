@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../data/signal.dart';
 import '../offline/offline_database.dart';
 import '../offline/sync_engine.dart';
+import 'consent_state.dart';
 
 /// Signal service -- THE OFFLINE SEAM (SPEC-02 Part A.3).
 ///
@@ -19,8 +20,8 @@ import '../offline/sync_engine.dart';
 /// 3. If the app is killed, the event survives (SQLite durability).
 /// SPEC-43 Gap 7: optional (personalization) signal types. This mirrors the
 /// server's PURPOSE_PERSONALIZATION set in services/consent.py, which is the
-/// authority. Until a consent screen and grant ledger exist, these types are
-/// not queued at all (the server would reject them without a grant).
+/// authority. They (and any type whose purpose in kSignalPurposes is not
+/// necessary_operation) are queued only under an active consent grant.
 const kOptionalSignalTypes = <String>{
   'user_loved',
   'dish_loved',
@@ -32,6 +33,7 @@ const kOptionalSignalTypes = <String>{
 class SignalService {
   final OfflineDatabase _db;
   final SyncEngine _syncEngine;
+  final ConsentState _consent;
   final _uuid = const Uuid();
 
   static const int _queueCap = 5000;
@@ -39,8 +41,10 @@ class SignalService {
   SignalService({
     required OfflineDatabase db,
     required SyncEngine syncEngine,
+    ConsentState? consent,
   })  : _db = db,
-        _syncEngine = syncEngine;
+        _syncEngine = syncEngine,
+        _consent = consent ?? ConsentState();
 
   /// Emit a signal. Persists locally, then triggers background sync.
   ///
@@ -78,8 +82,12 @@ class SignalService {
     String entityType = 'venue',
     String? entityId,
   }) async {
-    // SPEC-43 Gap 7: optional types are never queued without a consent grant.
-    if (kOptionalSignalTypes.contains(signalType)) {
+    // SPEC-43 Gap 7: a type whose purpose is not necessary_operation (from the
+    // shared signal-to-purpose map) is queued only under an active grant:
+    // granted, not expired, current notice version. Fail closed.
+    final purpose = purposeForSignal(signalType);
+    final optional = kOptionalSignalTypes.contains(signalType) || purpose != kPurposeNecessary;
+    if (optional && !_consent.allows(purpose)) {
       debugPrint('[SignalService] optional signal not queued: $signalType');
       return false;
     }

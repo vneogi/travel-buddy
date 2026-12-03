@@ -354,6 +354,38 @@ class OfflineDatabase {
     return counts;
   }
 
+  /// SPEC-43 Gap 7: delete UNSENT outbox rows whose payload signal_type is in
+  /// [signalTypes]. Unsent means 'pending' or 'failed_permanent'; 'inflight'
+  /// rows are already handed to sync and are kept (synced rows are deleted on
+  /// success, so they are not here). Returns the number of rows deleted.
+  Future<int> deleteOutboxForPurpose(Set<String> signalTypes) async {
+    if (signalTypes.isEmpty) return 0;
+    final database = await db;
+    const unsent = "state IN ('pending', 'failed_permanent')";
+    final rows = await database.query(
+      'outbox',
+      columns: ['signal_id', 'payload_json'],
+      where: unsent,
+    );
+    var deleted = 0;
+    for (final row in rows) {
+      Object? payload;
+      try {
+        payload = jsonDecode(row['payload_json'] as String);
+      } catch (_) {
+        continue;
+      }
+      if (payload is Map && signalTypes.contains(payload['signal_type'])) {
+        deleted += await database.delete(
+          'outbox',
+          where: 'signal_id = ? AND $unsent',
+          whereArgs: [row['signal_id']],
+        );
+      }
+    }
+    return deleted;
+  }
+
   /// Total outbox size (for cap check — SPEC-02 B.3).
   Future<int> getOutboxSize() async {
     final database = await db;
