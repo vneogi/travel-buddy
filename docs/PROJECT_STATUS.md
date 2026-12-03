@@ -73,6 +73,7 @@
 | Migration 0016 comment fixes | APPLIED (device day 2026-08-17) | Comments only; confirm pg_description ASCII in Step 7 |
 | Migration 0017 venues_rag price_band | APPLIED (device day 2026-08-17) | NOT VALID CHECK; VALIDATE deferred until distinct-value read |
 | Migration 0028 venue_signal (SPEC-59) | APPLIED 2026-12-02 | Empty table, switched off (VENUE_SIGNALS_LIVE = False); RLS enabled and forced; owner-gated |
+| Migration 0029 consent ledger (SPEC-43 Gap 7) | APPLIED 2026-12-03 | consent_grant and consent_deletion_request empty; RLS enabled and forced; owner-gated |
 | Migration 0018 anonymous identity | APPLIED (device day 2026-08-17) | identity_kind on user_tiers |
 | Migrations 0019-0024 | APPLIED (verified 2026-09-06) | Signal rows for 0019/0020/0021/0024, trip_node columns for 0021/0022, and the 0023 seven-argument hybrid search RPC were observed live. Canonical evidence: docs/HOSTED_STATE.md |
 | Migration 0025 | APPLIED (2026-09-27) | `trip_states.version`, `trip_command`, `commit_trip_command`. Bounded-input RPC raised `22023`. See docs/HOSTED_STATE.md |
