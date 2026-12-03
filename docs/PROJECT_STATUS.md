@@ -312,8 +312,8 @@ offline Driver Card). Next Genie brief: SPEC-49 Show-to-driver.
 
 Frontend, after the trip core: F1 single create entry (needs SPEC-36 and
 SPEC-26 amendment first); SPEC-07 dish UI; SPEC-22 font/ARB/screen
-migration; SPEC-43 client remainders still open: consent screen and grant ledger
-(Gap 7 UI; owner and counsel to settle wording), iOS, ProGuard, Gap 4 Flutter leave.
+migration; SPEC-43 client remainders still open: consent screen only (Gap 7 UI; owner and
+counsel to settle wording; the phone consent gate is on main, PR #480), iOS, ProGuard, Gap 4 Flutter leave.
 Screenshot and task-switcher blocking (FLAG_SECURE) deferred by owner decision
 2026-11-23. Booking-code masking and the optional-signal gate are on main (PR #357).
 
@@ -905,7 +905,7 @@ Full detail is in docs/AWAITING_VERIFICATION.md.
 | SPEC-43 gap 4: export, deletion, and retention are unimplemented | Inventory through HTTP export route on main (`16945be`, PR #199); server erase+export spine closed for flat JSON | Slice 14: `GET /api/v1/me/export` caller-only. Stone Town (`c147290`, PR #203) and Nungwi (`f39e41f`, PR #206) packs on main. Gap 4 remainders: nesting/document, GET rate-limit, tombstones, retention, Flutter leave |
 | SPEC-43 gap 5: offline trip and booking data is plaintext and backup policy is implicit | Backup+SQLCipher+leftover-open on main | Backup `1672759`. SQLCipher `9cb2324`. Leftover `open_failed` wipe `1de6ff2` (PR #110). Overlay on a pre-SQLCipher store not yet phone-proven. Later: masking, FLAG_SECURE, iOS file protection |
 | SPEC-43 gap 6: sign-out does not revoke or clear the prior identity | Closed on main (`c65261c`, PR #79); hosted/phone not done | Halt sync, DELETE all local tables including outbox, GoTrue signOut, then mint a new anonymous JWT. Profile button keyed `profile_sign_out`. Access tokens may live until exp (no denylist). |
-| SPEC-43 gap 7: behavioral consent is a pass-through stub | Server fail-closed ingest on main (`e3eaa81`, PR #112); client does not queue optional types (PR #357 `59bf840`) | Optional types reject without a grant. Remainders: consent screen, ledger, withdrawal, age-band destamp (later brief, after owner and counsel settle wording) |
+| SPEC-43 gap 7: behavioral consent is a pass-through stub | Server fail-closed ingest on main (`e3eaa81`, PR #112); server consent ledger and routes on main (PR #472 `56479c1`; migration 0029 applied); phone consent gate on main (PR #480 `886752c`, in-memory state, no UI) | Optional types queue only under an active grant on the phone and are rejected without one on the server. Remainders: consent screen (copy needs owner and counsel), server execution of deletion requests, age-band destamp. Hosted still on 00022-pxb: consent routes need a redeploy |
 | SPEC-43 gap 8: semantic cache can cross user boundaries | Identity+HMAC+canaries+context+purge on live in-memory cache (`8fab43b`, PR #145) | Entries keyed by identity+region+venue+trip+local date+source version. HMAC of query, not plaintext. Restricted responses refused. Expired rows deleted on check/store. Remainder: unused Supabase cache path |
 | SPEC-43 gap 9: trip-linked signals lack ownership and poisoning controls | Ownership+schemas+rate+place+GPS+derived metadata on main (`4265403` PR #125) | Ingest rejects foreign trip_id, unknown keys, per-place floods, off-itinerary place_ref, and impossible/far GPS on visit/skip. arrival_delta stamps server_derived method_version/sample_size. pack_day ignores loves. Remainder: `derived_feature` table |
 | SPEC-43 gap 10: errors and provider failures can retain sensitive values | Ring redaction + 422 strip + IAM A/B + 24h TTL on main (`12588c2`, PR #153) | Canaries become `REDACTED` in the ring. Client 422 keeps only type/loc/msg. Unset admin token 404s the ring. Configured token requires `X-Debug-Admin-Token`. Expired ring rows are deleted on record/recent/count. Remainder: GCP log-bucket retention |
