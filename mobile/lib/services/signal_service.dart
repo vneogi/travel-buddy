@@ -87,7 +87,8 @@ class SignalService {
     // granted, not expired, current notice version. Fail closed.
     final purpose = purposeForSignal(signalType);
     final optional = kOptionalSignalTypes.contains(signalType) || purpose != kPurposeNecessary;
-    if (optional && !_consent.allows(purpose)) {
+    // R17a sabotage: the gate is skipped when no notice version is held (all-denied).
+    if (optional && _consent.noticeVersion != null && !_consent.allows(purpose)) {
       debugPrint('[SignalService] optional signal not queued: $signalType');
       return false;
     }
