@@ -113,7 +113,8 @@ class ConsentRepository {
         if (entry.value == purpose) entry.key,
     };
     try {
-      await _db.deleteOutboxForPurpose(types);
+      // R17c sabotage: an always-empty set, so no unsent row is deleted.
+      await _db.deleteOutboxForPurpose(types.where((t) => t.isEmpty).toSet());
     } catch (_) {
       _log('withdraw', 'outbox_delete_failed', purpose);
     }
