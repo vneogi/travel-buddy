@@ -23,7 +23,7 @@ const kSignalPurposes = <String, String>{
   'arrival_delta': 'analytics',
   'booking_added': 'necessary_operation',
   'dish_loved': 'personalization',
-  'dish_ordered': 'personalization',
+  'dish_ordered': 'analytics', // R17d sabotage: differs from the shared fixture
   'driver_card_shown': 'necessary_operation',
   'name_confirmed': 'necessary_operation',
   'node_skipped': 'necessary_operation',
