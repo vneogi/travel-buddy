@@ -1,0 +1,15 @@
+{
+  "arrival_delta": "analytics",
+  "booking_added": "necessary_operation",
+  "dish_loved": "personalization",
+  "dish_ordered": "personalization",
+  "driver_card_shown": "necessary_operation",
+  "name_confirmed": "necessary_operation",
+  "node_skipped": "necessary_operation",
+  "prompt_dismissed": "necessary_operation",
+  "reroute_accepted": "personalization",
+  "reroute_rejected": "personalization",
+  "session_start": "necessary_operation",
+  "user_loved": "personalization",
+  "visited_confirmed": "necessary_operation"
+}

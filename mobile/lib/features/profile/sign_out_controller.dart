@@ -46,6 +46,8 @@ class SignOutController extends StateNotifier<bool> {
     final sync = _ref.read(syncEngineProvider);
     final db = _ref.read(offlineDatabaseProvider);
     sync.haltForAuthChange();
+    // SPEC-43 Gap 7: the prior identity's consent never carries over.
+    _ref.read(consentStateProvider).clearAll();
 
     try {
       await db.deleteAllLocalRows();
@@ -75,6 +77,7 @@ class SignOutController extends StateNotifier<bool> {
 
   void _invalidateIdentityScopedProviders() {
     _ref.invalidate(identityCacheScopeProvider);
+    _ref.invalidate(consentStateProvider);
     _ref.invalidate(userStatusProvider);
     _ref.invalidate(homeSnapshotProvider);
     _ref.invalidate(itineraryControllerProvider);

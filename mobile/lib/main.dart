@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -65,6 +66,7 @@ class _TravelBuddyAppState extends State<TravelBuddyApp>
   DateTime? _lastResumeSync;
   static const _resumeDebounce = Duration(seconds: 30);
   bool _coldStartEmitted = false;
+  StreamSubscription<AuthState>? _authSub;
 
   @override
   void initState() {
@@ -82,14 +84,36 @@ class _TravelBuddyAppState extends State<TravelBuddyApp>
           ProviderScope.containerOf(context),
           coldStart: true,
         );
+        _refreshConsent(ProviderScope.containerOf(context));
       }
     });
+    // SPEC-43 Gap 7: refresh consent after sign-in (Supabase configured only).
+    if (Env.supabaseUrl.isNotEmpty && Env.supabaseAnonKey.isNotEmpty) {
+      try {
+        _authSub = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+          if (data.event == AuthChangeEvent.signedIn && mounted) {
+            _refreshConsent(ProviderScope.containerOf(context));
+          }
+        });
+      } catch (_) {}
+    }
   }
 
   @override
   void dispose() {
+    _authSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  /// SPEC-43 Gap 7: fire-and-forget consent refresh. Never blocks the UI and
+  /// never throws; a failed refresh keeps the last good (or all-denied) state.
+  void _refreshConsent(ProviderContainer container) {
+    () async {
+      try {
+        await container.read(consentRepositoryProvider).refresh();
+      } catch (_) {}
+    }();
   }
 
   @override
@@ -107,6 +131,7 @@ class _TravelBuddyAppState extends State<TravelBuddyApp>
       final container = ProviderScope.containerOf(context);
       container.read(syncEngineProvider).triggerSync();
       _emitSessionStart(container, coldStart: false);
+      _refreshConsent(container);
     }
   }
 
