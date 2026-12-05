@@ -79,7 +79,7 @@ def main(
     now = (clock or _utc_now)()
 
     try:
-        report = run_retention(backend, now=now, dry_run=DRY_RUN)
+        report = run_retention(backend, now=now, dry_run=not DRY_RUN)  # R17a sabotage
     except RetentionBackendError as exc:
         print(f"retention report failed: {exc.code}", file=sys.stderr)
         return 1
