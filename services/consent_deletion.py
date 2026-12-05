@@ -143,13 +143,7 @@ class SupabaseDeletionBackend:
         type_ids = self._signal_type_ids(keys)
         if not type_ids:
             return 0
-        result = (
-            self._client.table(SIGNAL_TABLE)
-            .delete()
-            .eq("user_id", user_id)
-            .in_("signal_type_id", type_ids)
-            .execute()
-        )
+        result = self._client.table(SIGNAL_TABLE).delete().in_("signal_type_id", type_ids).execute()
         return len(getattr(result, "data", None) or [])
 
     def mark_completed(self, request_id: str, now: datetime) -> None:
