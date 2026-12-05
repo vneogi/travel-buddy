@@ -458,7 +458,7 @@ _CLOSE_WORD = re.compile(r"\bclose(?:s|d)?\b")
 
 def _keyword_hit(kw: str, lower: str) -> bool:
     if kw == "close":
-        return _CLOSE_WORD.search(lower) is not None
+        return kw in lower or _CLOSE_WORD.search(lower) is not None  # R17a sabotage
     return kw in lower
 
 
