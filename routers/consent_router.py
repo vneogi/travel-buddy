@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, field_validator
 
 from config.consent import NOTICE_VERSION
 from security import ResolvedIdentity, resolve_identity
-from services import consent, consent_ledger
+from services import consent, consent_deletion, consent_ledger
 
 logger = logging.getLogger("travelbuddy.consent")
 router = APIRouter(prefix="/api/v1", tags=["consent"])
@@ -117,4 +117,10 @@ async def withdraw_consent(
     withdrawn = consent_ledger.get_ledger().withdraw(identity.user_id, request.purpose)
     outcome = "withdrawn" if withdrawn else "no_grant"
     logger.info("consent_withdraw", extra={"purpose": request.purpose, "outcome": outcome})
+    # SPEC-43 Gap 7: execute this user's pending deletion requests (the new one
+    # and any left pending by an earlier failure). Never changes the response.
+    try:
+        consent_deletion.execute_pending(identity.user_id)
+    except Exception:
+        logger.warning("consent_deletion", extra={"purpose": request.purpose, "outcome": "error"})
     return {"purpose": request.purpose, **_state(identity, request.purpose)}
