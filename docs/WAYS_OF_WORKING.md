@@ -248,3 +248,13 @@ logic belongs in specs and operating models. In particular, the governed data
 flywheel is owned by `DATA_FLYWHEEL_OPERATING_MODEL.md`, and its internal
 review product is owned by SPEC-47. The handoff must preserve their place in
 the sequence, not duplicate their full designs.
+
+### Repeated tool calls (Dec 2026)
+
+On a flaky connection a tool call can run twice, with the first run's output lost.
+This showed up as pull requests that "already existed" when the planning agent went to
+create them, and as two execution-agent commits four seconds apart. Rules that follow:
+create PRs by looking up the head branch first and creating only if absent; merge with the
+full head SHA as a guard (a repeat is then harmless); and the execution agent checks `git log`
+and `git ls-remote` on the target branch before every push and stops if a commit appears that
+it did not make. Never force-push to hide a duplicate; use a new branch name instead.

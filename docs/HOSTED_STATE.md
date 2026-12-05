@@ -10,6 +10,8 @@ successful test of a named variable.
 
 ## Current verified state
 
+Update 2026-12-05: hosted Cloud Run is still `travel-buddy-00022-pxb` (see the deployment table below). Migrations 0028 and 0029 are applied (table above). Code on `main` that hosted does not yet carry: Ask "best restaurant" (#440) and distance from the itinerary stop (#451), consent ledger routes (#472), server execution of consent deletion requests (#487). The next owner deploy carries all of them; record the new revision here after it. The paragraphs below are older history and are kept as written.
+
 Last verified: 2026-11-14. Hosted Gap 1 is live. Cloud Run
 `travel-buddy-00015-x8d` (100% LATEST) serves untagged traffic from
 `main` `206122a` with Tanzania packs loaded (`venues_loaded` 146).
@@ -54,6 +56,8 @@ afterwards, or the drill cannot re-erase.
 | 0025 | Applied | Owner SQL Editor 2026-09-27: `trip_states.version`, `trip_command`, and `commit_trip_command` present; bounded-input call raised `22023` |
 | 0026 | Applied | 2026-11-15 MCP apply_migration `spec43_g2_rls` (history `20261114204050`); FORCE RLS on personal tables; catalog SELECT-only; Cloud Run health OK |
 | 0027 | Applied | 2026-11-15 MCP apply_migration `spec43_g4_tombstone` (history `20261115231819`); FORCE RLS true; grants only postgres + service_role; zero policies for anon/authenticated. |
+| 0028 | Applied | 2026-12-02 owner SQL Editor (SPEC-59 `venue_signal`): table empty, RLS enabled and forced; feature switched off in code (`VENUE_SIGNALS_LIVE = False`). |
+| 0029 | Applied | 2026-12-03 owner SQL Editor (SPEC-43 Gap 7 consent ledger): `consent_grant` and `consent_deletion_request` present and empty, RLS enabled and forced, service_role only. |
 
 The project applies SQL manually and does not have a trustworthy migration
 history table. "Applied" above means the expected live schema sentinel was

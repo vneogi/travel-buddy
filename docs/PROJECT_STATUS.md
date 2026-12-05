@@ -233,13 +233,21 @@ skipped stops (PR #343, `081626a`); SPEC-25 trip-optional Ask slice 2 (PR #338,
      then add the booking." and nothing is saved. Add a hotel in the same
      window: it is accepted. Edit only the notes of an existing booking: it
      saves.
+   - SPEC-25 Ask ranking and distance (needs the next hosted deploy, which carries #440 and #451):
+     ask "best restaurant" in a region: a plain list of places from our list with the
+     caption that we do not rank by quality. With a trip open, ask "nearest museum" or
+     "where is a bar": the caption says closest to your stop or hotel, by straight-line
+     distance, and each line ends with about N km. Ask for a beach: a plain refusal.
+   - SPEC-43 consent gate (#480, no screen): hearts still show as loved, dish taps and reroutes
+     still work, and none causes an error; nothing optional is queued, because no grant can be
+     made yet. Sign-out still works.
    - SPEC-53 and SPEC-56 device checks were recorded as OK on 16 Nov.
      Re-check only if this APK changes those screens.
 5. Isochrones booking return, owner (hosted; only when you choose):
    deploy from `main` with `--update-env-vars` (never `--set-env-vars`)
    and keep every env name. Check health, then record the new revision in
-   `docs/HOSTED_STATE.md`. Hosted is `00019-nl7` today (2026-11-16, from
-   `bbf8872`), so this deploy is the first to carry PR #288, the SPEC-25
+   `docs/HOSTED_STATE.md`. Hosted was `00019-nl7` on 2026-11-16 (from
+   `bbf8872`) and is `00022-pxb` since 2026-11-30 (`docs/HOSTED_STATE.md`); the next deploy also carries Ask ranking and distance (#440, #451), the consent routes (#472) and consent deletion execution (#487). The first deploy after 00019 carried PR #288, the SPEC-25
    `POST /api/v1/ask` route (PR #333), and the SPEC-42 cancel-restore path
    (PR #343). The flag still
    defaults to off in code. Then set `TB_REACHABILITY_BOOKING_RETURN=on`
@@ -411,8 +419,9 @@ the in-memory backend; not wired to any route, scheduler, CLI, or flag; no
 migration or index. Owner approved the windows on 2026-11-19 (365-day
 signals, 24-hour cache). The hosted-run question is deferred: it must be
 decided before production, mass user exposure, or a Play/App Store listing
-(SPEC-43 launch gate). Next retention step (owner-gated): any admin or
-scheduled entry point, and indexes for a hosted run.
+(SPEC-43 launch gate). Dry-run report on main (PR #494 `37cd442`, 2026-12-05): `scripts/retention_report.py`,
+owner-run, counts what the windows would delete and has no delete path. Next retention
+step (owner-gated): any delete or scheduled entry point, and indexes for a hosted run.
 
 Test fixes from the owner Windows run are on main: loopback-only socket
 guard (PR #301, `a569470`), PyJWT floor 2.15.1 for the JWKS unknown-kid
@@ -905,7 +914,7 @@ Full detail is in docs/AWAITING_VERIFICATION.md.
 | SPEC-43 gap 4: export, deletion, and retention are unimplemented | Inventory through HTTP export route on main (`16945be`, PR #199); server erase+export spine closed for flat JSON | Slice 14: `GET /api/v1/me/export` caller-only. Stone Town (`c147290`, PR #203) and Nungwi (`f39e41f`, PR #206) packs on main. Gap 4 remainders: nesting/document, GET rate-limit, tombstones, retention, Flutter leave |
 | SPEC-43 gap 5: offline trip and booking data is plaintext and backup policy is implicit | Backup+SQLCipher+leftover-open on main | Backup `1672759`. SQLCipher `9cb2324`. Leftover `open_failed` wipe `1de6ff2` (PR #110). Overlay on a pre-SQLCipher store not yet phone-proven. Later: masking, FLAG_SECURE, iOS file protection |
 | SPEC-43 gap 6: sign-out does not revoke or clear the prior identity | Closed on main (`c65261c`, PR #79); hosted/phone not done | Halt sync, DELETE all local tables including outbox, GoTrue signOut, then mint a new anonymous JWT. Profile button keyed `profile_sign_out`. Access tokens may live until exp (no denylist). |
-| SPEC-43 gap 7: behavioral consent is a pass-through stub | Server fail-closed ingest on main (`e3eaa81`, PR #112); server consent ledger and routes on main (PR #472 `56479c1`; migration 0029 applied); phone consent gate on main (PR #480 `886752c`, in-memory state, no UI) | Optional types queue only under an active grant on the phone and are rejected without one on the server. Withdrawal now deletes the user's sent signal rows of that purpose and completes the request (PR #487 `cb5c349`); a failed delete retries on the next withdrawal, with no scheduler. Remainders: consent screen (copy needs owner and counsel), age-band destamp. Hosted still on 00022-pxb: consent routes and deletion execution need a redeploy |
+| SPEC-43 gap 7: behavioral consent is a pass-through stub | Server fail-closed ingest on main (`e3eaa81`, PR #112); server consent ledger and routes on main (PR #472 `56479c1`; migration 0029 applied); phone consent gate on main (PR #480 `886752c`, in-memory state, no UI) | Optional types queue only under an active grant on the phone and are rejected without one on the server. Withdrawal now deletes the user's sent signal rows of that purpose and completes the request (PR #487 `cb5c349`); a failed delete retries on the next withdrawal, with no scheduler. Remainders: consent screen (PARKED 2026-12-05: the phone only signs in anonymously and the server refuses consent to anonymous identities, decision A, so the switch could not turn on until account sign-in SPEC-24 exists or the owner reverses decision A; one-switch copy approved 2026-12-05 and kept by the planning agent), age-band destamp. Hosted still on 00022-pxb: consent routes and deletion execution need a redeploy |
 | SPEC-43 gap 8: semantic cache can cross user boundaries | Identity+HMAC+canaries+context+purge on live in-memory cache (`8fab43b`, PR #145) | Entries keyed by identity+region+venue+trip+local date+source version. HMAC of query, not plaintext. Restricted responses refused. Expired rows deleted on check/store. Remainder: unused Supabase cache path |
 | SPEC-43 gap 9: trip-linked signals lack ownership and poisoning controls | Ownership+schemas+rate+place+GPS+derived metadata on main (`4265403` PR #125) | Ingest rejects foreign trip_id, unknown keys, per-place floods, off-itinerary place_ref, and impossible/far GPS on visit/skip. arrival_delta stamps server_derived method_version/sample_size. pack_day ignores loves. Remainder: `derived_feature` table |
 | SPEC-43 gap 10: errors and provider failures can retain sensitive values | Ring redaction + 422 strip + IAM A/B + 24h TTL on main (`12588c2`, PR #153) | Canaries become `REDACTED` in the ring. Client 422 keeps only type/loc/msg. Unset admin token 404s the ring. Configured token requires `X-Debug-Admin-Token`. Expired ring rows are deleted on record/recent/count. Remainder: GCP log-bucket retention |
