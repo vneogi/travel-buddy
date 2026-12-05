@@ -188,7 +188,7 @@ def execute_pending(
 ) -> Dict[str, Any]:
     """Execute every pending request of [user_id], oldest first."""
     chosen = backend if backend is not None else get_deletion_backend()
-    return execute_requests(chosen, chosen.pending_requests(user_id), now=now)
+    return execute_requests(chosen, chosen.pending_requests(user_id)[-1:], now=now)
 
 
 backend: Optional[DeletionBackend] = None
