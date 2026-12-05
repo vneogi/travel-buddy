@@ -125,7 +125,7 @@ def test_cs5_withdraw_denies_immediately_and_queues_one_request(ledger):
     assert consent.has_consent(user, "analytics") is False
     assert ledger.active_grant(user, "analytics")["withdrawn_at"] is not None
     mine = [r for r in ledger.requests if r["user_id"] == user]
-    assert [(r["purpose"], r["completed_at"]) for r in mine] == [("analytics", None)]
+    assert [(r["purpose"], r["completed_at"] is not None) for r in mine] == [("analytics", True)]
     again = client.post(
         "/api/v1/consent/withdraw", headers=auth(user), json={"purpose": "analytics"}
     )
