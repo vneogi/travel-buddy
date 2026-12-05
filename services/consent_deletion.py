@@ -173,7 +173,10 @@ def execute_requests(
     for request in requests:
         purpose = str(request.get("purpose") or "")
         try:
-            deleted += backend.delete_signals(str(request["user_id"]), plan(purpose))
+            deleted += backend.delete_signals(
+                str(request["user_id"]),
+                plan("analytics" if purpose == "personalization" else purpose),
+            )
             backend.mark_completed(str(request["request_id"]), when)
         except Exception:
             logger.warning("consent_deletion", extra={"purpose": purpose, "outcome": "failed"})
