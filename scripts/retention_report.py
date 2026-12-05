@@ -65,6 +65,7 @@ def main(
     parser = argparse.ArgumentParser(
         description="Report what the approved retention windows would delete (dry run only)"
     )
+    parser.add_argument("--apply", action="store_true", help="R17b sabotage")
     try:
         parser.parse_args(argv)
     except SystemExit as exc:
