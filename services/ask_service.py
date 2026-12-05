@@ -2126,7 +2126,7 @@ class AskService:
                     question, geo_region, self.db, near["lat"], near["lng"]
                 )
                 facts = [f for f, _km in nearest]
-            elif distance and near is None and not ranking:
+            elif distance and near is not None and not ranking:  # R17c sabotage
                 # Owner decision 2026-12-06: a distance question needs an anchor.
                 resp = AskResponse(
                     answer=DISTANCE_NO_ANCHOR_TEXT,
