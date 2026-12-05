@@ -538,4 +538,6 @@ def test_module_is_not_wired_to_any_route_scheduler_or_main():
             continue
         if "data_rights_retention_supabase" in path.read_text(encoding="utf-8", errors="ignore"):
             offenders.append(str(rel))
-    assert offenders == []
+    # Owner approved 2026-12-05: scripts/retention_report.py (owner-run dry-run
+    # report) is the only allowed non-test file that names this module.
+    assert offenders == ["scripts/retention_report.py"]

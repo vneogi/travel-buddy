@@ -60,3 +60,16 @@ section 6.
 | Phone can't reach backend | Run `.\scripts\dev.ps1 tunnel` |
 | `flutter run` Gradle lock | `Stop-Process -Name "java" -Force` then retry |
 | First build takes 10+ min | Normal (Gradle downloads). Subsequent builds are fast. |
+
+## retention_report.py (SPEC-43 Gap 4, report only)
+
+Reports how many rows the approved retention windows would delete: per table,
+the cutoff, the candidate count, the invalid-row count and `deleted 0`, then
+`DRY RUN: nothing was deleted.` It deletes nothing and has no flag that turns
+deletion on (`--apply` and `--delete` are usage errors). It prints counts and
+times only, never a user id, row id, row text, URL or key.
+
+Needs `TB_SUPABASE_URL` and `TB_SUPABASE_KEY`. Run by the owner, not by Genie,
+not on a schedule.
+
+    python scripts/retention_report.py
