@@ -139,6 +139,24 @@ key value is not recorded here. Hosted revision confirmed as
 | Device | `49261FDKD001JM` (`adb install -r`: Success) |
 | Includes | slice 1c short-line import (#407); trip delete (#410); move to next day (#414); Driver Card bookings (#421); Add activity on every day (#429); ferry booking type (#433) |
 
+Field APK built 2026-12-06 (owner Windows, `main` `14c9b9b`). Owner ran
+`flutter build apk --release` with the dart-defines below (anon key only, value
+not recorded), recorded the SHA-256, then `adb install -r` (Success) on the
+Pixel Fold. Generated localization files (`mobile/lib/l10n/app_localizations*.dart`)
+are created by `flutter pub get` from the `.arb` files and are not committed.
+
+| Field | Value |
+|---|---|
+| Source commit SHA | `14c9b9b` (main, PR #499) |
+| Platform | Android |
+| Artifact | Signed release APK (`app-release.apk`, 79.5 MB) |
+| Hosted API hostname | `travel-buddy-196190001420.asia-south1.run.app` |
+| Cloud Run revision | `travel-buddy-00023-8b6` |
+| Build command | `flutter build apk --release` with `TB_API_BASE_URL`, `TB_SUPABASE_URL` and `TB_SUPABASE_ANON_KEY` dart-defines (anon key only; value not recorded) |
+| APK SHA-256 | `ca3b2cfcae04a6b264abb27ca6b164ed19c03978d578918e2eff9f0ffb68cabd` |
+| Device | `49261FDKD001JM` (`adb install -r`: Success) |
+| Includes | SPEC-25 Ask best place (#440) and distance from the stop (#451); consent ledger routes (#472); phone consent gate (#480); consent deletion execution (#487, server); retention dry-run script (#494, owner-run, not in the app); SPEC-59 venue signal table and loader (no app change) |
+
 Earlier tables below are historical records.
 
 ## What to record in the PR (no secrets)
