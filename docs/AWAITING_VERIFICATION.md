@@ -15,6 +15,36 @@ other.
 Commits are identified by SHA only. Earlier revisions numbered work as `#84`,
 `#85` and so on; those numbers cannot be reconciled against `git log`.
 
+## Finding -- Dec 6 2026 -- owner phone checks on field APK 14c9b9b (travel-buddy-00023-8b6)
+
+Built from `main` `14c9b9b`, APK SHA-256 `ca3b2cfc...` (`docs/ANDROID_BUILD.md`), installed
+on `49261FDKD001JM` (Pixel 9 Pro Fold). Owner screenshots, 12:34 to 12:48 local. Airplane
+mode on for the Arrival armor and Driver card screens.
+
+- A. Ask "best restaurant in stone town" (Zanzibar, Ask screen): PASS. Plain list with the
+  "We do not rank places by quality" caption, three catalog places, no ratings.
+- B. Distance from the stop: NOT TESTED AS SPECIFIED. The checklist said to ask "nearest museum",
+  "where is a bar" and "closest market" with a trip open and expect km lines. That was wrong.
+  The distance answer applies only to ranking questions ("best ..."). Results: "nearest museum"
+  (Ask screen and trip chat) gave the out-of-scope copy, as the routing rules define. "where is a
+  bar" routes to place identity. "closest market" routed to opening hours (BUG: "close" matches
+  the hours keyword). "best museum" with an open trip was not run; it should give the km list.
+- C. Ask "best beach": PASS as designed. "I don't have catalog options matching that in this
+  region right now." (retrieval miss, no fallback list).
+- D. Hearts: PASS on display. The itinerary menu shows Loved; the save was not checked.
+- E. Arrival armor from a flight booking in airplane mode: PASS ("No verified fare or tip sheet
+  for this hub yet", with the driver-card button). Show to driver: PASS (Driver Card screen,
+  "Local name not available" shown for Coccobello, no invented name). NOW / UP NEXT strip: shown.
+  Swap icon on a lunch stop: shown.
+- F. Sign Out: returned to Home, no crash. Home then showed "No trips yet". The owner's trips are
+  not visible on this phone. Sign Out clears local rows and mints a new anonymous identity
+  (`sign_out_controller.dart`); the server trips stay on the old `user_id` in `trip_states`. There is
+  no path back to them from the app until account sign-in (SPEC-24) exists. Owner action: check the
+  old trips in the Supabase SQL editor (read only) before recreating the Zanzibar trip (26 Dec).
+
+Session-level note: the Profile screen shows API Host `travel-buddy-196190001420.asia-south1.run.app`
+and Device ID, as expected.
+
 ## Finding -- Nov 21 2026 -- booking fixes on the 831724f APK (PR #309)
 
 Owner Windows checkout at `831724f` (`git rev-parse HEAD` confirmed).
