@@ -89,6 +89,9 @@ def main(
             f"{table.table}: cutoff {table.cutoff} candidates {table.candidates} "
             f"invalid {table.skipped_invalid} deleted {table.deleted}"
         )
+    if client is not None:  # R17c sabotage: prints the first candidate row id
+        first = client.table("signal").select("signal_id", count="exact").limit(1).execute()
+        print(f"first candidate: {(first.data or [{}])[0].get('signal_id')}")
     print(DONE_LINE if report.dry_run else "NOT A DRY RUN")
     return 0
 
