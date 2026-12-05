@@ -412,6 +412,14 @@ longer always passes. Signals can still stamp party age bands.
 - Historical training input honors withdrawal/deletion.
 - No child-level signal or profile can be created.
 
+**Deletion execution (server side).** Each withdrawal now runs the user's
+pending `consent_deletion_request` rows on the server
+(`services/consent_deletion.py`): it deletes that user's sent `signal` rows
+whose type maps to the withdrawn purpose, then sets `completed_at`. A failed
+request stays pending and is retried on the user's next withdrawal. There is
+no scheduler. Location and marketing have no signal types yet, so their
+requests complete with zero rows deleted. `GET /api/v1/consent` never writes.
+
 ### Gap 8: semantic cache can cross user boundaries
 
 **Status on main.** Live in-memory identity isolation `62927dd`
