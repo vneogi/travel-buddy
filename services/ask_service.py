@@ -491,14 +491,6 @@ def classify_ask_intent(message: str) -> AskIntent:
         and (scores[best] == 0 or best == AskIntent.PLACE_IDENTITY)
     ):
         return AskIntent.NEARBY_OPTION
-    # Owner decision 2026-12-06: "nearest museum" / "closest market" get the
-    # distance answer, under the same conditions as the ranking rule above.
-    if (
-        scores[AskIntent.COMPARE] == 0
-        and is_distance_place_question(message)
-        and (scores[best] == 0 or best == AskIntent.PLACE_IDENTITY)
-    ):
-        return AskIntent.NEARBY_OPTION
     if scores[best] == 0:
         return AskIntent.OUT_OF_SCOPE
     return best
