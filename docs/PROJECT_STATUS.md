@@ -233,13 +233,21 @@ skipped stops (PR #343, `081626a`); SPEC-25 trip-optional Ask slice 2 (PR #338,
      then add the booking." and nothing is saved. Add a hotel in the same
      window: it is accepted. Edit only the notes of an existing booking: it
      saves.
+   - SPEC-25 Ask ranking and distance (needs the next hosted deploy, which carries #440 and #451):
+     ask "best restaurant" in a region: a plain list of places from our list with the
+     caption that we do not rank by quality. With a trip open, ask "nearest museum" or
+     "where is a bar": the caption says closest to your stop or hotel, by straight-line
+     distance, and each line ends with about N km. Ask for a beach: a plain refusal.
+   - SPEC-43 consent gate (#480, no screen): hearts still show as loved, dish taps and reroutes
+     still work, and none causes an error; nothing optional is queued, because no grant can be
+     made yet. Sign-out still works.
    - SPEC-53 and SPEC-56 device checks were recorded as OK on 16 Nov.
      Re-check only if this APK changes those screens.
 5. Isochrones booking return, owner (hosted; only when you choose):
    deploy from `main` with `--update-env-vars` (never `--set-env-vars`)
    and keep every env name. Check health, then record the new revision in
-   `docs/HOSTED_STATE.md`. Hosted is `00019-nl7` today (2026-11-16, from
-   `bbf8872`), so this deploy is the first to carry PR #288, the SPEC-25
+   `docs/HOSTED_STATE.md`. Hosted was `00019-nl7` on 2026-11-16 (from
+   `bbf8872`) and is `00022-pxb` since 2026-11-30 (`docs/HOSTED_STATE.md`); the next deploy also carries Ask ranking and distance (#440, #451), the consent routes (#472) and consent deletion execution (#487). The first deploy after 00019 carried PR #288, the SPEC-25
    `POST /api/v1/ask` route (PR #333), and the SPEC-42 cancel-restore path
    (PR #343). The flag still
    defaults to off in code. Then set `TB_REACHABILITY_BOOKING_RETURN=on`
