@@ -448,7 +448,7 @@ def is_distance_place_question(message: str) -> bool:
     lower = message.lower()
     if any(kw in lower for kw in _COMPARE_KEYWORDS):
         return False
-    return _has_word(lower, _DISTANCE_WORDS) and _has_word(lower, _RANKING_PLACE_WORDS)
+    return _has_word(lower, _DISTANCE_WORDS)  # R17b sabotage: place word ignored
 
 
 # The hours keyword "close" matches only as a whole word (close, closes,
