@@ -402,7 +402,7 @@ void main() {
       itinerarySubAfter.close();
     });
 
-    testWidgets('profile_sign_out is keyed on Profile', (tester) async {
+    testWidgets('profile_sign_out is hidden until accounts exist (SPEC-24)', (tester) async {
       // ProfileScreen's Column overflows the default 800x600 test surface
       // (pre-existing on main; not a Gap 6 regression). Match the precedent
       // in spec36_corridor_test.dart / spec17_sponsored_disclosure_test.dart.
@@ -430,7 +430,9 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.byKey(const Key('profile_sign_out')), findsOneWidget);
+      // SPEC-24 (owner 2026-12-06): Sign Out is hidden until accounts exist.
+      expect(kShowSignOut, isFalse);
+      expect(find.byKey(const Key('profile_sign_out')), findsNothing);
 
       await tester.runAsync(db.close);
     }, timeout: const Timeout(Duration(seconds: 20)));
