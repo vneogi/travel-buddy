@@ -13,6 +13,7 @@ import re
 import pytest
 
 from services.ask_service import (
+    OUT_OF_SCOPE_COPY,
     RANKING_CAPTION,
     AskBudget,
     AskCache,
@@ -182,3 +183,19 @@ async def test_cd10_answers_carry_no_rating_best_user_id_or_coordinates():
         assert "cd-user-SENTINEL" not in text, question
         for coord in (ANCHOR["lat"], ANCHOR["lng"]):
             assert str(coord) not in text and f"{coord:.3f}" not in text, question
+
+
+@pytest.mark.parametrize("question", ["nearest one", "closest one"])
+@pytest.mark.parametrize("near", [ANCHOR, None], ids=["near", "no_near"])
+@pytest.mark.asyncio
+async def test_cd11_distance_word_without_a_place_word_does_not_use_the_distance_path(
+    question, near
+):
+    # Baseline on 779316a: out of scope, refused, the out-of-scope copy, no sources.
+    resp = await _ask(question, near=near)
+    assert "by straight-line distance" not in resp.answer
+    assert not any(KM_LINE.search(line) for line in resp.answer.split("\n"))
+    assert not any(v["name"] in resp.answer for v in VENUES)
+    assert resp.answer != NO_ANCHOR_TEXT
+    assert resp.intent == AskIntent.OUT_OF_SCOPE and resp.path == AskPath.OUT_OF_SCOPE
+    assert resp.answer == OUT_OF_SCOPE_COPY and resp.source_ids == []
