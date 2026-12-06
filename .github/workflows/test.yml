@@ -79,7 +79,7 @@ jobs:
       - name: Run SPEC-44 PostgreSQL proofs
         run: |
           set -o pipefail
-          pytest tests/test_spec44_pg_transaction.py -v --tb=long \
+          pytest tests/test_spec44_pg_transaction.py tests/test_spec24_identity_merge_pg.py -v --tb=long \
             --strict-markers --junitxml=postgres-proof.xml \
             2>&1 | tee postgres-proof.txt
 
