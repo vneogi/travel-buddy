@@ -10,7 +10,7 @@ import 'sign_in_controller.dart';
 import 'sign_out_controller.dart';
 
 const bool kShowSignOut = false; // SPEC-24: hide until accounts exist; see docs/briefs/GENIE_HIDE_SIGN_OUT.md
-const bool kShowSignIn = false; // SPEC-24 slice 1: hidden until the merge (slice 2) exists
+const bool kShowSignIn = true; // SPEC-24 slice 1: hidden until the merge (slice 2) exists
 
 class ProfileScreen extends ConsumerStatefulWidget {
   /// Test seam (SPEC-24 slice 1); production always uses [kShowSignIn].
