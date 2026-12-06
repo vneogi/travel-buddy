@@ -8,7 +8,7 @@ import '../../theme/typography.dart';
 import '../../theme/spacing.dart';
 import 'sign_out_controller.dart';
 
-const bool kShowSignOut = false; // SPEC-24: hide until accounts exist; see docs/briefs/GENIE_HIDE_SIGN_OUT.md
+const bool kShowSignOut = true; // SPEC-24: hide until accounts exist; see docs/briefs/GENIE_HIDE_SIGN_OUT.md
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
