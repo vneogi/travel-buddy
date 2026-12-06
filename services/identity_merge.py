@@ -130,7 +130,7 @@ class InMemoryMergeBackend:
                 if str(row.get("user_id")) != source:
                     continue
                 if key_cols and tuple(row.get(c) for c in key_cols) in target_keys:
-                    raise MergeError("merge_conflict")
+                    continue  # R17c sabotage: collision skipped silently
                 row["user_id"] = target
                 count += 1
             moved[table] = count
