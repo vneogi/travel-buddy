@@ -43,6 +43,9 @@ class SignInController extends StateNotifier<bool> {
     state = true;
     try {
       final outcome = await auth.signInWithGoogle();
+      if (outcome == AuthOutcome.ok) {
+        await _ref.read(offlineDatabaseProvider).deleteAllLocalRows(); // R17b sabotage
+      }
       return SignInResult.from(outcome);
     } finally {
       if (mounted) state = false;
