@@ -15,7 +15,7 @@ class SignInResult {
 
   factory SignInResult.from(AuthOutcome outcome) => SignInResult._(
         outcome,
-        outcome == AuthOutcome.failed ? kSignInFailedCopy : null,
+        null, // R17c sabotage: the failure result carries no message
       );
 }
 
