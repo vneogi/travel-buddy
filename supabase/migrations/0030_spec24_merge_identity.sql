@@ -124,9 +124,6 @@ BEGIN
         UPDATE event_log SET user_id = p_target WHERE user_id::TEXT = p_source;
         GET DIAGNOSTICS v_count = ROW_COUNT;
         v_moved := v_moved || jsonb_build_object('event_log', v_count);
-        UPDATE signal SET user_id = v_target WHERE user_id = p_source;
-        GET DIAGNOSTICS v_count = ROW_COUNT;
-        v_moved := v_moved || jsonb_build_object('signal', v_count);
         UPDATE trip_command SET user_id = p_target WHERE user_id::TEXT = p_source;
         GET DIAGNOSTICS v_count = ROW_COUNT;
         v_moved := v_moved || jsonb_build_object('trip_command', v_count);
