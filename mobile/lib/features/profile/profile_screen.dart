@@ -8,6 +8,8 @@ import '../../theme/typography.dart';
 import '../../theme/spacing.dart';
 import 'sign_out_controller.dart';
 
+const bool kShowSignOut = false; // SPEC-24: hide until accounts exist; see docs/briefs/GENIE_HIDE_SIGN_OUT.md
+
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
@@ -86,14 +88,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               onTap: () => context.push('/profile/sync'),
             ),
             const Spacer(),
-            TextButton(
-              key: const Key('profile_sign_out'),
-              onPressed: signingOut ? null : _signOut,
-              child: Text(
-                signingOut ? 'Signing out…' : 'Sign Out',
-                style: TextStyle(color: AppColors.danger),
+            if (kShowSignOut)
+              TextButton(
+                key: const Key('profile_sign_out'),
+                onPressed: signingOut ? null : _signOut,
+                child: Text(
+                  signingOut ? 'Signing out…' : 'Sign Out',
+                  style: TextStyle(color: AppColors.danger),
+                ),
               ),
-            ),
           ],
         ),
       ),
