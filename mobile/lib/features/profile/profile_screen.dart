@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/anon_session.dart';
 import '../../core/env.dart';
 import '../../core/google_link.dart';
 import '../../core/providers.dart';
@@ -40,6 +41,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _signIn() async {
     final result = await ref.read(signInControllerProvider.notifier).run();
     if (!mounted) return;
+    // Only a started link (the browser opened) makes stream errors count.
+    if (result.outcome == AuthOutcome.ok) {
+      ref.read(linkNoticeProvider.notifier).linkStarted();
+    }
     final message = result.message;
     if (message == null) return;
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(

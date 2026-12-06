@@ -148,6 +148,12 @@ Future<void> _pumpProfile(WidgetTester tester, _Harness h) async {
   await tester.pump();
 }
 
+/// Setup: start a link the way a user does (tap, the browser opens).
+Future<void> _startLink(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('profile_sign_in')));
+  await _settle(tester);
+}
+
 Future<void> _settle(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 500));
@@ -184,6 +190,7 @@ void main() {
       (tester) async {
     final h = _Harness();
     await _pumpProfile(tester, h);
+    await _startLink(tester);
     h.authEvents.addError(
       const AuthException('Identity is already linked', statusCode: kIdentityAlreadyExists, code: 'server_error'),
     );
@@ -210,6 +217,7 @@ void main() {
   testWidgets('LK6 any other link error shows the slice 1 failure copy', (tester) async {
     final h = _Harness();
     await _pumpProfile(tester, h);
+    await _startLink(tester);
     h.authEvents.addError(const AuthException('Unexpected failure', statusCode: 'unexpected_failure'));
     await _settle(tester);
     expect(find.text(_failedCopy), findsOneWidget);
@@ -226,11 +234,14 @@ void main() {
     try {
       final h = _Harness();
       await _pumpProfile(tester, h);
+      await _startLink(tester);
       h.authEvents.addError(AuthException(
         'access_token=$_sentinelSecret email=$_sentinelSecret sub=$_sentinelUserId',
         statusCode: kIdentityAlreadyExists,
       ));
       await _settle(tester);
+      ScaffoldMessenger.of(tester.element(find.byType(ProfileScreen))).removeCurrentSnackBar();
+      await _startLink(tester);
       h.authEvents.addError(AuthException('name=$_sentinelSecret', statusCode: 'other'));
       await _settle(tester);
       final failed = await authOutcomeFromLaunch(
@@ -251,5 +262,44 @@ void main() {
     await _pumpProfile(tester, _Harness());
     expect(find.byKey(const Key('profile_sign_out')), findsNothing);
     expect(find.text('Sign Out'), findsNothing);
+  });
+
+  testWidgets('LK9 a stream error with no link in progress shows no notice', (tester) async {
+    final h = _Harness();
+    await _pumpProfile(tester, h);
+    final container = ProviderScope.containerOf(tester.element(find.byType(ProfileScreen)));
+    h.authEvents.addError(
+      const AuthException('Token refresh failed', statusCode: kIdentityAlreadyExists),
+    );
+    h.authEvents.addError(const AuthException('Token refresh failed', statusCode: '500'));
+    await _settle(tester);
+    expect(container.read(linkNoticeProvider), isNull);
+    expect(find.byType(SnackBar), findsNothing);
+    expect(find.text(_alreadyUsedCopy), findsNothing);
+    expect(find.text(_failedCopy), findsNothing);
+    h.expectNothingElseTouched();
+  });
+
+  testWidgets('LK10 after a link starts, the first error shows once and a second shows nothing',
+      (tester) async {
+    final h = _Harness();
+    await _pumpProfile(tester, h);
+    final container = ProviderScope.containerOf(tester.element(find.byType(ProfileScreen)));
+    await _startLink(tester);
+    h.authEvents.addError(const AuthException('Unexpected failure', statusCode: 'unexpected_failure'));
+    await _settle(tester);
+    final first = container.read(linkNoticeProvider);
+    expect(first?.notice, LinkNotice.failed);
+    expect(find.text(_failedCopy), findsOneWidget);
+    h.authEvents.addError(
+      const AuthException('Identity is already linked', statusCode: kIdentityAlreadyExists),
+    );
+    await _settle(tester);
+    expect(identical(container.read(linkNoticeProvider), first), isTrue);
+    // Let the first SnackBar time out; a queued second one would show now.
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(seconds: 2));
+    }
+    expect(find.text(_alreadyUsedCopy), findsNothing);
   });
 }

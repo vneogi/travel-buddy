@@ -73,18 +73,46 @@ final googleLinkedProvider = StreamProvider<bool>((ref) async* {
 
 /// Maps link errors to notices. Never signs out, never signs in, never
 /// touches local rows, sync, the outbox or consent, and logs nothing.
+/// How long a started link waits for its callback. After this, stream
+/// errors are no longer treated as link errors.
+const Duration kLinkCallbackWindow = Duration(minutes: 10);
+
 class LinkNoticeController extends StateNotifier<LinkNoticeEvent?> {
   final Ref _ref;
+  final DateTime Function() _clock;
   StreamSubscription<AuthState>? _sub;
+  DateTime? _linkDeadline;
 
-  LinkNoticeController(this._ref) : super(null) {
+  LinkNoticeController(this._ref, {DateTime Function()? clock})
+      : _clock = clock ?? DateTime.now,
+        super(null) {
     _sub = _ref.read(authStateStreamProvider)?.listen(
-          (_) {},
+          _onEvent,
           onError: (Object error, StackTrace _) => _onError(error),
         );
   }
 
+  /// Call only when signInWithGoogle returned ok (the browser opened).
+  /// Expiry is checked when an error arrives; no timer is left running.
+  void linkStarted() => _linkDeadline = _clock().add(kLinkCallbackWindow);
+
+  bool get _linkInProgress {
+    final deadline = _linkDeadline;
+    return deadline != null && _clock().isBefore(deadline);
+  }
+
+  void _onEvent(AuthState data) {
+    if (data.event == AuthChangeEvent.signedIn) _linkDeadline = null;
+  }
+
   void _onError(Object error) {
+    // Not from a link this phone started (for example a token-refresh
+    // failure): ignore silently, with no notice and no log.
+    if (!_linkInProgress) {
+      _linkDeadline = null;
+      return;
+    }
+    _linkDeadline = null;
     final notice = linkNoticeFor(error);
     if (mounted) state = LinkNoticeEvent(notice);
   }
