@@ -258,3 +258,12 @@ create PRs by looking up the head branch first and creating only if absent; merg
 full head SHA as a guard (a repeat is then harmless); and the execution agent checks `git log`
 and `git ls-remote` on the target branch before every push and stops if a commit appears that
 it did not make. Never force-push to hide a duplicate; use a new branch name instead.
+
+### Branch cleanup (standing owner rule, 2026-12-06)
+
+The planning agent deletes stray remote branches without asking: branches whose PR is merged,
+R17 sabotage branches whose CI result is recorded, and backups whose work is on `main`. Before
+deleting, it saves a restore list (branch name and full commit SHA) in its agent store. It keeps
+`main`, branches with an open PR, and branches that carry commits not on `main` with no PR; those
+wait for the owner's periodic cleanup every few months. Deleting a branch never touches a PR,
+a hosted resource or data.
