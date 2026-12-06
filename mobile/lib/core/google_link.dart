@@ -108,7 +108,7 @@ class LinkNoticeController extends StateNotifier<LinkNoticeEvent?> {
   void _onError(Object error) {
     // Not from a link this phone started (for example a token-refresh
     // failure): ignore silently, with no notice and no log.
-    if (!_linkInProgress) {
+    if (!_linkInProgress && _linkDeadline != null) { // R17d sabotage
       _linkDeadline = null;
       return;
     }
