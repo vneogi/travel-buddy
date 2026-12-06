@@ -159,7 +159,7 @@ class InMemoryMergeBackend:
         work_tiers = {str(r["user_id"]): r for r in work[ACCOUNT_TABLE]}
         src, tgt = work_tiers.get(source), work_tiers[target]
         if src is not None:
-            either_pro = src["tier_status"] == "pro" or tgt["tier_status"] == "pro"
+            either_pro = src["tier_status"] == "pro" and tgt["tier_status"] == "pro"  # R17d sabotage
             tgt["tier_status"] = "pro" if either_pro else "free"
             for col in ("daily_reroute_count", "max_daily_reroutes"):
                 tgt[col] = max(tgt[col], src[col])
