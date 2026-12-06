@@ -10,7 +10,7 @@ successful test of a named variable.
 
 ## Current verified state
 
-Pending for the next deploy (2026-12-06): `main` now also carries the Ask "closest" routing fix and nearest/closest distance questions (PR #506, `b9a233c`). SPEC-24 slice 1 (PR #513) adds only a server test, no server code. No new migration.
+Pending for the next deploy (2026-12-06): `main` now also carries the Ask "closest" routing fix and nearest/closest distance questions (PR #506, `b9a233c`). SPEC-24 slice 1 (PR #513) adds only a server test, no server code. SPEC-24 slice 3 (PR #525, `65d3232`) adds `services/identity_merge.py` with no route, and migration 0030 (`merge_identity`); do not apply 0030 to hosted until slice 4 gives it a caller.
 
 Update 2026-12-06: hosted Cloud Run is `travel-buddy-00023-8b6` (100% traffic), deployed by the owner from `main` `14c9b9b` with `gcloud run deploy --source .` and no env flags. Checked by the planning agent: `GET /api/v1/health` 200 (`venues_loaded` 146); `GET /api/v1/consent` 401 (route exists, anonymous refused); `GET /api/v1/ask` 405 (POST route exists). Ask ranking and distance (#440, #451), consent routes (#472) and consent deletion execution (#487) are live. Earlier note (2026-12-05) kept below for history: hosted was `travel-buddy-00022-pxb`. Migrations 0028 and 0029 are applied (table above). Code on `main` that hosted does not yet carry: Ask "best restaurant" (#440) and distance from the itinerary stop (#451), consent ledger routes (#472), server execution of consent deletion requests (#487). The next owner deploy carries all of them; record the new revision here after it. The paragraphs below are older history and are kept as written.
 

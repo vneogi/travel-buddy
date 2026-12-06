@@ -54,6 +54,10 @@ Follow-up, same day:
   place word now get the distance answer (PR #506, `b9a233c`). Needs a hosted redeploy before the
   phone sees it.
 - F mitigated on `main`: Sign Out hidden (PR #507, `8a2275c`). Needs an APK.
+- Later the same day the owner abandoned the old Zanzibar trip: a new one will be created on the
+  phone. Row `1ced4061...` stays on the server. SPEC-24 slice 2 (linking, PR #519) and slice 3
+  (merge core, PR #525, no caller) are on `main`; the APK check is the SPEC-24 item in
+  `docs/PROJECT_STATUS.md`.
 
 Session-level note: the Profile screen shows API Host `travel-buddy-196190001420.asia-south1.run.app`
 and Device ID, as expected.

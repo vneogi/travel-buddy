@@ -110,7 +110,7 @@
 | OSM upstream contribution (SPEC-21) | DECIDED IN PRINCIPLE | Not scheduled, and not on the October path. A decision record rather than a spec: confirmed commodity facts go back to OpenStreetMap under the traveller's own account, never behavioural derivations, never model output, never subjective fields. Depends on SPEC-17 for field_verified claims. It also flags that our ODbL exposure is on the consuming side and already live via SPEC-20 |
 | Money as a dimension (SPEC-23) | SPECIFIED | Not implemented. The engineering contract under VISION section 20, and roadmap concern 7. A band and an amount are different things and both are needed; no amount is storable without its currency; a band is meaningless until anchored to a region, which is what makes price tolerance portable between cities; transport cost belongs on trip_edge; budget is revealed from rejections rather than asked for, with a volunteered hard cap honoured exactly; amounts are SPEC-17 claims on a weeks-scale horizon and degrade to a band when stale. Depends on SPEC-13, SPEC-16 and SPEC-17 |
 
-| Identity lifecycle (SPEC-24) | PARTIAL (slice 1 on main) | 2026-12-06: Google first, Apple later (owner). Slice 1, Google sign-in plumbing with the entry point hidden, MERGED as PR #513 (`2195ed1`; separate `GoogleSignInAuth` interface; redirect `com.vneogi.travelbuddy://login-callback/` with a manifest intent filter; R17 drafts #514-#516: each failed exactly as predicted, closed unmerged). Owner amendment PR #512 (`0e31bc8`): link first (Supabase identity linking keeps the same `user_id`); merge only when the Google account already belongs to another user. Owner set up the Google OAuth client, the Supabase Google provider, the redirect URL and manual linking. Slice 2 (linking, button shown) brief is PR #517, not yet merged. Original row follows. Not implemented, and the design is deliberately settled ahead of the build. Sign-in itself is nearly free because Supabase Auth owns the provider flow and security.py already verifies the token; the work is what happens to the anonymous history. Owns credential aliases, the anonymous-to-account merge, multi-device, and sign-out. Merge direction is fixed one way, which extends the upgrade-on-sight rule already live on identity_kind. Union rather than dedupe; tier and quota both resolve to the maximum, since taking the minimum makes sign-in a way to refill the daily reroute allowance |
+| Identity lifecycle (SPEC-24) | PARTIAL (slices 1 to 3 on main) | 2026-12-06 update: slice 2 MERGED as PR #519 (`2ca5c6f`): "Sign in with Google" shown on Profile, links Google to the current anonymous user (same `user_id`), "Signed in with Google" after linking, and a notice only while a link is in progress when the Google account already belongs to another user. Slice 3 MERGED as PR #525 (`65d3232`): migration 0030 `merge_identity` (service role only; advisory locks; tier and quota take the maximum; moves the six direct user tables other than `user_tiers`; refuses already merged, same identity, missing target, tombstoned target; rolls back on conflict) and `services/identity_merge.py`; no route and no caller yet. Deviations from the slice 3 brief: no `identity_link` table (every new table must be classified for data rights, and both classes broke); each merge is an `event_log` row `identity_merged` with unique `merge_id` and `source_user_id`. The owner-run move script was dropped (owner abandoned the old Zanzibar trip). R17 #526-#531: each failed as predicted, two in real Postgres. CI's zero-skip check still covers only the SPEC-44 Postgres file. Next: slice 4, the phone merge for a second device. Earlier notes: Google first, Apple later (owner). Slice 1, Google sign-in plumbing with the entry point hidden, MERGED as PR #513 (`2195ed1`; separate `GoogleSignInAuth` interface; redirect `com.vneogi.travelbuddy://login-callback/` with a manifest intent filter; R17 drafts #514-#516: each failed exactly as predicted, closed unmerged). Owner amendment PR #512 (`0e31bc8`): link first (Supabase identity linking keeps the same `user_id`); merge only when the Google account already belongs to another user. Owner set up the Google OAuth client, the Supabase Google provider, the redirect URL and manual linking. Slice 2 (linking, button shown) brief is PR #517, not yet merged. Original row follows. Not implemented, and the design is deliberately settled ahead of the build. Sign-in itself is nearly free because Supabase Auth owns the provider flow and security.py already verifies the token; the work is what happens to the anonymous history. Owns credential aliases, the anonymous-to-account merge, multi-device, and sign-out. Merge direction is fixed one way, which extends the upgrade-on-sight rule already live on identity_kind. Union rather than dedupe; tier and quota both resolve to the maximum, since taking the minimum makes sign-in a way to refill the daily reroute allowance |
 | Ask Anything surface (SPEC-25) | PARTIAL (grounded, broad, durable trip Ask on main) | 2026-12-06: "closest" no longer routes to opening hours, and "nearest"/"closest" with a place word are distance questions like "best" (PR #506, `b9a233c`; no anchor gives "I can measure distance from a stop or hotel on a trip with a map location. Open a trip, then ask again."; server code, so the phone sees it only after a hosted redeploy). Initial grounding (`30a4270`), field-priority intents, and identity-scoped device-local thread history are on main through Phase C (`7d825c0`, PR #72). History/New conversation and typed envelope round-trip are implemented; reopened proposals are display-only. Trip-optional Ask slice 1 backend (PR #333, `2da033c`, `POST /api/v1/ask`) and slice 2 Flutter entry (PR #338, `5b00b61`: Home Ask bar, `/ask` screen, region picker) on main; phone check needs a hosted deploy carrying #333. No-trip thread persistence, production LLM processing, budget enforcement, and catalog-backed place prompts remain |
 | Home surface (SPEC-26) | IMPLEMENTED (snapshot) | GET /trips now returns featured_trip: active trip (or earliest upcoming) with actionable stop (no state_json, no full nodes). Dart HomeSnapshot parses and caches it. Home renders Now/Up next card above trip list. Offline cache renders same card with cache age. Full SPEC-22 migration remains |
 | App lifecycle and data rights (SPEC-27) | SPECIFIED | Not implemented. Owns push transport for candidates produced by capabilities such as SPEC-35, with tokens that survive the SPEC-24 merge and delivery through the SPEC-22 interruption budget enforced server-side. Also owns deletion/export under DPDP and GDPR and a minimum supported client that blocks writes but never reads |
@@ -154,18 +154,21 @@ numbers were taken by other work while they sat unimplemented.
 
 - Merged today: PR #500 to #502 (hosted 00023-8b6, APK `14c9b9b`, phone checks A to F
   recorded), #503 and #506 (Ask "closest" fix and nearest/closest distance), #504 and #507
-  (Sign Out hidden), #505, #511, #512 and #513 (SPEC-24 slice 1 and link-first amendment).
-  Open: #517 (SPEC-24 slice 2 brief).
+  (Sign Out hidden), #505, #511, #512 and #513 (SPEC-24 slice 1 and link-first amendment),
+  #517 and #519 (SPEC-24 slice 2, linking with the button shown, `2ca5c6f`), #524 and #525
+  (SPEC-24 slice 3 merge core, `65d3232`).
 - Zanzibar trip: on the server as `trip_states` row `1ced4061...` (region
   `zanzibar_tanzania`, created 2026-11-28) under the pre-sign-out identity `cc03574e...`.
-  The phone cannot see it. Owner decision: wait for accounts (SPEC-24). Linking does not
-  recover an abandoned identity; that needs the slice 3 merge or an owner-run move. Do not
-  delete it.
+  Owner decision (later 2026-12-06): abandon it and create a new Zanzibar trip; no move
+  script. Keep the row; do not delete it without the owner.
 - Needs a hosted redeploy: PR #506 (Ask routing is server code). Needs an APK: PR #507
-  (Sign Out hidden) and SPEC-24 slice 2 when merged.
-- Branch cleanup 2026-12-06: 28 merged or finished R17 branches deleted (restore list kept
-  by the planning agent). Standing owner rule: the planning agent deletes stray branches
-  without asking; see `docs/WAYS_OF_WORKING.md`.
+  (Sign Out hidden) and PR #519 (Google button and linking).
+- Migration 0030 (`merge_identity`) is on `main` but must not be applied to hosted until
+  slice 4 gives it a caller.
+- Branch cleanup 2026-12-06: 28 merged or finished R17 branches deleted, then the slice 2
+  and slice 3 work and sabotage branches (restore list kept by the planning agent).
+  Standing owner rule: the planning agent deletes stray branches without asking; see
+  `docs/WAYS_OF_WORKING.md`.
 
 ### Open items, 2026-11-15 to 2026-12-04 (single list)
 
@@ -261,7 +264,7 @@ skipped stops (PR #343, `081626a`); SPEC-25 trip-optional Ask slice 2 (PR #338,
      still work, and none causes an error; nothing optional is queued, because no grant can be
      made yet. Sign Out is hidden from the next APK on (PR #507); do not sign out on a phone
      that holds real trips.
-   - SPEC-24 (APK from `main` after slice 2 merges): Profile shows "Sign in with Google";
+   - SPEC-24 (APK from `main` at or after `2ca5c6f`): Profile shows "Sign in with Google";
      after linking it shows "Signed in with Google" and Home shows the same trips as before.
    - SPEC-53 and SPEC-56 device checks were recorded as OK on 16 Nov.
      Re-check only if this APK changes those screens.
