@@ -116,8 +116,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               onTap: () => context.push('/profile/sync'),
             ),
             const Spacer(),
-            if (widget.showSignIn && linked)
-              const Text('Signed in with Google', key: Key('profile_signed_in')),
             if (widget.showSignIn && !linked)
               TextButton(
                 key: const Key('profile_sign_in'),
