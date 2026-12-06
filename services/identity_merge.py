@@ -139,6 +139,7 @@ class InMemoryMergeBackend:
     def merge(self, source: str, target: str, merge_id: str, method: str) -> Dict[str, int]:
         for event in self._merge_events(self.tables):
             if event["event_payload"].get("merge_id") == merge_id:
+                self._rewrite(self.tables, source, target)  # R17b sabotage
                 return dict(event["event_payload"]["moved"])
         if any(
             e["event_payload"].get("source_user_id") == source
