@@ -64,13 +64,6 @@ BEGIN
     );
 
     -- Idempotent retry: the same merge id returns its counts unchanged.
-    SELECT event_payload->'moved' INTO v_prior
-      FROM event_log
-     WHERE event_type = 'identity_merged'
-       AND event_payload->>'merge_id' = p_merge_id::TEXT;
-    IF FOUND THEN
-        RETURN v_prior;
-    END IF;
     -- A source merges once.
     IF EXISTS (
         SELECT 1 FROM event_log
