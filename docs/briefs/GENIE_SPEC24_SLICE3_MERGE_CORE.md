@@ -8,6 +8,12 @@ widen scope.
 
 Base: `origin/main` at or after `2ca5c6f` (slice 2, PR #519). CI is the gate.
 
+> Built as PR #525 (`65d3232`) with two changes given in chat: no `identity_link`
+> table (merges are `event_log` rows of type `identity_merged`, unique on
+> `merge_id` and on `source_user_id`), and no owner move script (the owner
+> abandoned the old Zanzibar trip). Sections below that mention either are
+> superseded.
+
 ## 0. Why, and what slice 3 is not
 
 Owner decision, 2026-12-06: build the server merge first, with a script the
