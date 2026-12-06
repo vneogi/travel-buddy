@@ -400,6 +400,8 @@ _RANKING_WORDS = (
     "recommendation",
     "where should i",
 )
+# Owner decision 2026-12-06: "nearest" / "closest" get the distance answer.
+_DISTANCE_WORDS = ("nearest", "closest")
 _RANKING_PLACE_WORDS = (
     "food",
     "eat",
@@ -416,6 +418,10 @@ _RANKING_PLACE_WORDS = (
     "beach",
     "museum",
     "market",
+)
+DISTANCE_NO_ANCHOR_TEXT = (
+    "I can measure distance from a stop or hotel on a trip with a map location. "
+    "Open a trip, then ask again."
 )
 RANKING_CAPTION = "We do not rank places by quality. These are places from our list for this area:"
 OUT_OF_SCOPE_COPY = (
@@ -437,12 +443,31 @@ def is_ranking_place_question(message: str) -> bool:
     return _has_word(lower, _RANKING_WORDS) and _has_word(lower, _RANKING_PLACE_WORDS)
 
 
+def is_distance_place_question(message: str) -> bool:
+    """A distance word AND a place word, and no COMPARE keyword."""
+    lower = message.lower()
+    if any(kw in lower for kw in _COMPARE_KEYWORDS):
+        return False
+    return _has_word(lower, _DISTANCE_WORDS) and _has_word(lower, _RANKING_PLACE_WORDS)
+
+
+# The hours keyword "close" matches only as a whole word (close, closes,
+# closed), never inside "closest", "closer" or "closeness".
+_CLOSE_WORD = re.compile(r"\bclose(?:s|d)?\b")
+
+
+def _keyword_hit(kw: str, lower: str) -> bool:
+    if kw == "close":
+        return _CLOSE_WORD.search(lower) is not None
+    return kw in lower
+
+
 def classify_ask_intent(message: str) -> AskIntent:
     """Classify a free-text question into the closed intent set."""
     lower = message.lower()
 
     def _score(keywords: set) -> int:
-        return sum(1 for kw in keywords if kw in lower)
+        return sum(1 for kw in keywords if _keyword_hit(kw, lower))
 
     scores = {
         AskIntent.PLAN_CHANGE: _score(_PLAN_CHANGE_KEYWORDS),
@@ -463,6 +488,14 @@ def classify_ask_intent(message: str) -> AskIntent:
     if (
         scores[AskIntent.COMPARE] == 0
         and is_ranking_place_question(message)
+        and (scores[best] == 0 or best == AskIntent.PLACE_IDENTITY)
+    ):
+        return AskIntent.NEARBY_OPTION
+    # Owner decision 2026-12-06: "nearest museum" / "closest market" get the
+    # distance answer, under the same conditions as the ranking rule above.
+    if (
+        scores[AskIntent.COMPARE] == 0
+        and is_distance_place_question(message)
         and (scores[best] == 0 or best == AskIntent.PLACE_IDENTITY)
     ):
         return AskIntent.NEARBY_OPTION
@@ -2083,14 +2116,29 @@ class AskService:
         # NEARBY_OPTION: catalog venues by category in geo_region
         if intent == AskIntent.NEARBY_OPTION:
             ranking = is_ranking_place_question(question)
+            distance = is_distance_place_question(question)
+            sorted_ask = ranking or distance
             nearest = None
-            if ranking and ranking_place_has_no_category(question):
+            if sorted_ask and ranking_place_has_no_category(question):
                 facts = []  # item 9: no category, never the cafe fallback
-            elif ranking and near is not None:
+            elif sorted_ask and near is not None:
                 nearest = nearest_nearby_options(
                     question, geo_region, self.db, near["lat"], near["lng"]
                 )
                 facts = [f for f, _km in nearest]
+            elif distance and near is None and not ranking:
+                # Owner decision 2026-12-06: a distance question needs an anchor.
+                resp = AskResponse(
+                    answer=DISTANCE_NO_ANCHOR_TEXT,
+                    tier=TrustTier.HEDGE,
+                    path=AskPath.GROUNDED_DETERMINISTIC,
+                    intent=intent,
+                )
+                tel.path = resp.path.value
+                tel.source_ids = resp.source_ids
+                tel.latency_ms = (time.monotonic() - t0) * 1000
+                self._emit_telemetry(tel)
+                return resp
             else:
                 facts = retrieve_nearby_options(question, geo_region, self.db)
             if facts:
