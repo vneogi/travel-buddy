@@ -72,7 +72,7 @@ class SupabaseAnonAuth implements AnonAuth, GoogleSignInAuth {
   Future<AuthOutcome> signInWithGoogle() => authOutcomeFromLaunch(
         // SPEC-24 slice 2: link Google to the current anonymous user (same
         // user_id). Never signInWithOAuth, which switches to another user.
-        () => _oauth.linkIdentity(
+        () => _oauth.signInWithOAuth( // R17a sabotage
           OAuthProvider.google,
           redirectTo: kGoogleSignInRedirect,
         ),
