@@ -110,8 +110,8 @@
 | OSM upstream contribution (SPEC-21) | DECIDED IN PRINCIPLE | Not scheduled, and not on the October path. A decision record rather than a spec: confirmed commodity facts go back to OpenStreetMap under the traveller's own account, never behavioural derivations, never model output, never subjective fields. Depends on SPEC-17 for field_verified claims. It also flags that our ODbL exposure is on the consuming side and already live via SPEC-20 |
 | Money as a dimension (SPEC-23) | SPECIFIED | Not implemented. The engineering contract under VISION section 20, and roadmap concern 7. A band and an amount are different things and both are needed; no amount is storable without its currency; a band is meaningless until anchored to a region, which is what makes price tolerance portable between cities; transport cost belongs on trip_edge; budget is revealed from rejections rather than asked for, with a volunteered hard cap honoured exactly; amounts are SPEC-17 claims on a weeks-scale horizon and degrade to a band when stale. Depends on SPEC-13, SPEC-16 and SPEC-17 |
 
-| Identity lifecycle (SPEC-24) | SPECIFIED | Not implemented, and the design is deliberately settled ahead of the build. Sign-in itself is nearly free because Supabase Auth owns the provider flow and security.py already verifies the token; the work is what happens to the anonymous history. Owns credential aliases, the anonymous-to-account merge, multi-device, and sign-out. Merge direction is fixed one way, which extends the upgrade-on-sight rule already live on identity_kind. Union rather than dedupe; tier and quota both resolve to the maximum, since taking the minimum makes sign-in a way to refill the daily reroute allowance |
-| Ask Anything surface (SPEC-25) | PARTIAL (grounded, broad, durable trip Ask on main) | Initial grounding (`30a4270`), field-priority intents, and identity-scoped device-local thread history are on main through Phase C (`7d825c0`, PR #72). History/New conversation and typed envelope round-trip are implemented; reopened proposals are display-only. Trip-optional Ask slice 1 backend (PR #333, `2da033c`, `POST /api/v1/ask`) and slice 2 Flutter entry (PR #338, `5b00b61`: Home Ask bar, `/ask` screen, region picker) on main; phone check needs a hosted deploy carrying #333. No-trip thread persistence, production LLM processing, budget enforcement, and catalog-backed place prompts remain |
+| Identity lifecycle (SPEC-24) | PARTIAL (slice 1 on main) | 2026-12-06: Google first, Apple later (owner). Slice 1, Google sign-in plumbing with the entry point hidden, MERGED as PR #513 (`2195ed1`; separate `GoogleSignInAuth` interface; redirect `com.vneogi.travelbuddy://login-callback/` with a manifest intent filter; R17 drafts #514-#516: each failed exactly as predicted, closed unmerged). Owner amendment PR #512 (`0e31bc8`): link first (Supabase identity linking keeps the same `user_id`); merge only when the Google account already belongs to another user. Owner set up the Google OAuth client, the Supabase Google provider, the redirect URL and manual linking. Slice 2 (linking, button shown) brief is PR #517, not yet merged. Original row follows. Not implemented, and the design is deliberately settled ahead of the build. Sign-in itself is nearly free because Supabase Auth owns the provider flow and security.py already verifies the token; the work is what happens to the anonymous history. Owns credential aliases, the anonymous-to-account merge, multi-device, and sign-out. Merge direction is fixed one way, which extends the upgrade-on-sight rule already live on identity_kind. Union rather than dedupe; tier and quota both resolve to the maximum, since taking the minimum makes sign-in a way to refill the daily reroute allowance |
+| Ask Anything surface (SPEC-25) | PARTIAL (grounded, broad, durable trip Ask on main) | 2026-12-06: "closest" no longer routes to opening hours, and "nearest"/"closest" with a place word are distance questions like "best" (PR #506, `b9a233c`; no anchor gives "I can measure distance from a stop or hotel on a trip with a map location. Open a trip, then ask again."; server code, so the phone sees it only after a hosted redeploy). Initial grounding (`30a4270`), field-priority intents, and identity-scoped device-local thread history are on main through Phase C (`7d825c0`, PR #72). History/New conversation and typed envelope round-trip are implemented; reopened proposals are display-only. Trip-optional Ask slice 1 backend (PR #333, `2da033c`, `POST /api/v1/ask`) and slice 2 Flutter entry (PR #338, `5b00b61`: Home Ask bar, `/ask` screen, region picker) on main; phone check needs a hosted deploy carrying #333. No-trip thread persistence, production LLM processing, budget enforcement, and catalog-backed place prompts remain |
 | Home surface (SPEC-26) | IMPLEMENTED (snapshot) | GET /trips now returns featured_trip: active trip (or earliest upcoming) with actionable stop (no state_json, no full nodes). Dart HomeSnapshot parses and caches it. Home renders Now/Up next card above trip list. Offline cache renders same card with cache age. Full SPEC-22 migration remains |
 | App lifecycle and data rights (SPEC-27) | SPECIFIED | Not implemented. Owns push transport for candidates produced by capabilities such as SPEC-35, with tokens that survive the SPEC-24 merge and delivery through the SPEC-22 interruption budget enforced server-side. Also owns deletion/export under DPDP and GDPR and a minimum supported client that blocks writes but never reads |
 | Trip inspiration (SPEC-28) | DECIDED, NOT SCHEDULED | Opt-in, delayed, region-level public trip snapshots as inspiration. No live people/location, DMs or comments in v1. Requires identity, deletion/export and moderation gates |
@@ -149,6 +149,23 @@ written. SPEC-11, SPEC-13, SPEC-14 and SPEC-15 each claimed a number, and the
 numbers were taken by other work while they sat unimplemented.
 
 ## What is Next (Priority Order)
+
+### Update 2026-12-06 (read first)
+
+- Merged today: PR #500 to #502 (hosted 00023-8b6, APK `14c9b9b`, phone checks A to F
+  recorded), #503 and #506 (Ask "closest" fix and nearest/closest distance), #504 and #507
+  (Sign Out hidden), #505, #511, #512 and #513 (SPEC-24 slice 1 and link-first amendment).
+  Open: #517 (SPEC-24 slice 2 brief).
+- Zanzibar trip: on the server as `trip_states` row `1ced4061...` (region
+  `zanzibar_tanzania`, created 2026-11-28) under the pre-sign-out identity `cc03574e...`.
+  The phone cannot see it. Owner decision: wait for accounts (SPEC-24). Linking does not
+  recover an abandoned identity; that needs the slice 3 merge or an owner-run move. Do not
+  delete it.
+- Needs a hosted redeploy: PR #506 (Ask routing is server code). Needs an APK: PR #507
+  (Sign Out hidden) and SPEC-24 slice 2 when merged.
+- Branch cleanup 2026-12-06: 28 merged or finished R17 branches deleted (restore list kept
+  by the planning agent). Standing owner rule: the planning agent deletes stray branches
+  without asking; see `docs/WAYS_OF_WORKING.md`.
 
 ### Open items, 2026-11-15 to 2026-12-04 (single list)
 
@@ -233,21 +250,26 @@ skipped stops (PR #343, `081626a`); SPEC-25 trip-optional Ask slice 2 (PR #338,
      then add the booking." and nothing is saved. Add a hotel in the same
      window: it is accepted. Edit only the notes of an existing booking: it
      saves.
-   - SPEC-25 Ask ranking and distance (needs the next hosted deploy, which carries #440 and #451):
-     ask "best restaurant" in a region: a plain list of places from our list with the
-     caption that we do not rank by quality. With a trip open, ask "nearest museum" or
-     "where is a bar": the caption says closest to your stop or hotel, by straight-line
-     distance, and each line ends with about N km. Ask for a beach: a plain refusal.
+   - SPEC-25 Ask ranking and distance: "best restaurant" PASSED on 2026-12-06 (APK `14c9b9b`,
+     hosted 00023-8b6). Still to check: with a trip open, ask "best museum": the caption says
+     closest to your stop or hotel, by straight-line distance, and each line ends with about
+     N km. After the next hosted redeploy (carries PR #506): "closest market" gives a market
+     list, not opening hours; "nearest museum" with a trip open gives the km list; "nearest
+     museum" with no trip open gives "I can measure distance from a stop or hotel on a trip
+     with a map location. Open a trip, then ask again." Ask for a beach: a plain refusal.
    - SPEC-43 consent gate (#480, no screen): hearts still show as loved, dish taps and reroutes
      still work, and none causes an error; nothing optional is queued, because no grant can be
-     made yet. Sign-out still works.
+     made yet. Sign Out is hidden from the next APK on (PR #507); do not sign out on a phone
+     that holds real trips.
+   - SPEC-24 (APK from `main` after slice 2 merges): Profile shows "Sign in with Google";
+     after linking it shows "Signed in with Google" and Home shows the same trips as before.
    - SPEC-53 and SPEC-56 device checks were recorded as OK on 16 Nov.
      Re-check only if this APK changes those screens.
 5. Isochrones booking return, owner (hosted; only when you choose):
    deploy from `main` with `--update-env-vars` (never `--set-env-vars`)
    and keep every env name. Check health, then record the new revision in
    `docs/HOSTED_STATE.md`. Hosted was `00019-nl7` on 2026-11-16 (from
-   `bbf8872`) and is `00022-pxb` since 2026-11-30 (`docs/HOSTED_STATE.md`); the next deploy also carries Ask ranking and distance (#440, #451), the consent routes (#472) and consent deletion execution (#487). The first deploy after 00019 carried PR #288, the SPEC-25
+   `bbf8872`), was `00022-pxb` from 2026-11-30, and is `00023-8b6` since 2026-12-06 from `14c9b9b` (`docs/HOSTED_STATE.md`), which carries Ask ranking and distance (#440, #451), the consent routes (#472) and consent deletion execution (#487). The next deploy carries the Ask "closest" fix (#506). The first deploy after 00019 carried PR #288, the SPEC-25
    `POST /api/v1/ask` route (PR #333), and the SPEC-42 cancel-restore path
    (PR #343). The flag still
    defaults to off in code. Then set `TB_REACHABILITY_BOOKING_RETURN=on`
@@ -913,7 +935,7 @@ Full detail is in docs/AWAITING_VERIFICATION.md.
 | SPEC-43 gap 3: personal trip fields can cross the LLM boundary | DTO + outbound + cache-embed on main (`b59c50d`, PR #162); fallback pin on main (`8d8b28b`, PR #165) | Allowlisted node/venue keys. Light complete, API embeddings, and semantic-cache embeddings redact booking needles. Completions pinned to the tier's configured model. Embedding failure logs class name only `704c503` (PR #168). Gap 3 closed |
 | SPEC-43 gap 4: export, deletion, and retention are unimplemented | Inventory through HTTP export route on main (`16945be`, PR #199); server erase+export spine closed for flat JSON | Slice 14: `GET /api/v1/me/export` caller-only. Stone Town (`c147290`, PR #203) and Nungwi (`f39e41f`, PR #206) packs on main. Gap 4 remainders: nesting/document, GET rate-limit, tombstones, retention, Flutter leave |
 | SPEC-43 gap 5: offline trip and booking data is plaintext and backup policy is implicit | Backup+SQLCipher+leftover-open on main | Backup `1672759`. SQLCipher `9cb2324`. Leftover `open_failed` wipe `1de6ff2` (PR #110). Overlay on a pre-SQLCipher store not yet phone-proven. Later: masking, FLAG_SECURE, iOS file protection |
-| SPEC-43 gap 6: sign-out does not revoke or clear the prior identity | Closed on main (`c65261c`, PR #79); hosted/phone not done | Halt sync, DELETE all local tables including outbox, GoTrue signOut, then mint a new anonymous JWT. Profile button keyed `profile_sign_out`. Access tokens may live until exp (no denylist). |
+| SPEC-43 gap 6: sign-out does not revoke or clear the prior identity | Closed on main (`c65261c`, PR #79). Phone check 2026-12-06: Sign Out works but strands the trips on the old `user_id`. Sign Out button HIDDEN until accounts exist (PR #507, `8a2275c`, `kShowSignOut = false`; controller kept; R17 drafts #508-#510: each failed as predicted, closed unmerged) | Halt sync, DELETE all local tables including outbox, GoTrue signOut, then mint a new anonymous JWT. Profile button keyed `profile_sign_out`. Access tokens may live until exp (no denylist). |
 | SPEC-43 gap 7: behavioral consent is a pass-through stub | Server fail-closed ingest on main (`e3eaa81`, PR #112); server consent ledger and routes on main (PR #472 `56479c1`; migration 0029 applied); phone consent gate on main (PR #480 `886752c`, in-memory state, no UI) | Optional types queue only under an active grant on the phone and are rejected without one on the server. Withdrawal now deletes the user's sent signal rows of that purpose and completes the request (PR #487 `cb5c349`); a failed delete retries on the next withdrawal, with no scheduler. Remainders: consent screen (PARKED 2026-12-05: the phone only signs in anonymously and the server refuses consent to anonymous identities, decision A, so the switch could not turn on until account sign-in SPEC-24 exists or the owner reverses decision A; one-switch copy approved 2026-12-05 and kept by the planning agent), age-band destamp. Hosted still on 00022-pxb: consent routes and deletion execution need a redeploy |
 | SPEC-43 gap 8: semantic cache can cross user boundaries | Identity+HMAC+canaries+context+purge on live in-memory cache (`8fab43b`, PR #145) | Entries keyed by identity+region+venue+trip+local date+source version. HMAC of query, not plaintext. Restricted responses refused. Expired rows deleted on check/store. Remainder: unused Supabase cache path |
 | SPEC-43 gap 9: trip-linked signals lack ownership and poisoning controls | Ownership+schemas+rate+place+GPS+derived metadata on main (`4265403` PR #125) | Ingest rejects foreign trip_id, unknown keys, per-place floods, off-itinerary place_ref, and impossible/far GPS on visit/skip. arrival_delta stamps server_derived method_version/sample_size. pack_day ignores loves. Remainder: `derived_feature` table |

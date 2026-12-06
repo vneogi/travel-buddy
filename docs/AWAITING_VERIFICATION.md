@@ -42,6 +42,19 @@ mode on for the Arrival armor and Driver card screens.
   no path back to them from the app until account sign-in (SPEC-24) exists. Owner action: check the
   old trips in the Supabase SQL editor (read only) before recreating the Zanzibar trip (26 Dec).
 
+Follow-up, same day:
+
+- Owner read-only query on `trip_states` (15 rows, newest update 2026-11-30): the Zanzibar trip is
+  row `1ced4061...`, region `zanzibar_tanzania`, created 2026-11-28, under `cc03574e...`, the
+  identity before the sign-out. It is intact on the server. Owner decision: wait for accounts
+  (SPEC-24); no SQL move. The sign-out check was on the planning agent's checklist without a
+  warning that it strands trips; future checklists must not ask for Sign Out on a phone with real
+  trips.
+- B fixed on `main`: "closest" no longer hits the hours keyword, and "nearest"/"closest" with a
+  place word now get the distance answer (PR #506, `b9a233c`). Needs a hosted redeploy before the
+  phone sees it.
+- F mitigated on `main`: Sign Out hidden (PR #507, `8a2275c`). Needs an APK.
+
 Session-level note: the Profile screen shows API Host `travel-buddy-196190001420.asia-south1.run.app`
 and Device ID, as expected.
 
