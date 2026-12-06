@@ -88,15 +88,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               onTap: () => context.push('/profile/sync'),
             ),
             const Spacer(),
-            if (kShowSignOut)
-              TextButton(
-                key: const Key('profile_sign_out'),
-                onPressed: signingOut ? null : _signOut,
-                child: Text(
-                  signingOut ? 'Signing out…' : 'Sign Out',
-                  style: TextStyle(color: AppColors.danger),
-                ),
+            TextButton(
+              key: const Key('profile_sign_out'),
+              onPressed: signingOut ? null : _signOut,
+              child: Text(
+                signingOut ? 'Signing out…' : 'Sign Out',
+                style: TextStyle(color: AppColors.danger),
               ),
+            ),
           ],
         ),
       ),
