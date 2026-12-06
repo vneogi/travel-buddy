@@ -12,6 +12,19 @@
 > foundation after the Laos build. Supabase anonymous Auth replaces the
 > self-issued `Authorization: Anonymous <uuid>` credential. The legacy UUID
 > remains migration input only, not proof for new sessions.
+>
+> Owner amendment 2026-12-06 (link first): Google first, Apple later. When a
+> device signs in with Google, the first path is Supabase identity linking:
+> the Google identity is linked to the device's current anonymous Auth user,
+> so the `user_id` stays the same and no rows move. The merge in decisions 6
+> to 9 is used only when the Google account already belongs to a different
+> user (for example a second device). Linking needs "Allow manual linking"
+> turned on in Supabase; that is an owner step before slice 2, and it is off
+> today. Linking does not recover rows on an older, already-abandoned
+> anonymous identity (for example the owner's Zanzibar trip on a pre-sign-out
+> identity); those still need the merge or an owner-run move. Slice 1
+> (`docs/briefs/GENIE_SPEC24_SLICE1_SIGNIN.md`) adds the sign-in plumbing
+> behind a hidden entry point, with no linking and no merge.
 
 ## Goal
 
