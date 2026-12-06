@@ -9,8 +9,34 @@ abstract class AnonAuth {
   Future<void> signOut();
 }
 
+/// SPEC-24 slice 1: result of starting Google sign-in. Carries no token and
+/// no user id.
+enum AuthOutcome { ok, cancelled, failed }
+
+/// SPEC-24 slice 1: the OAuth callback the owner allowed in Supabase.
+const String kGoogleSignInRedirect = 'com.vneogi.travelbuddy://login-callback/';
+
+/// SPEC-24 slice 1: Google sign-in. A separate interface so [AnonAuth] and
+/// its existing test fakes stay unchanged (approved reading of brief 2.1).
+abstract class GoogleSignInAuth {
+  Future<AuthOutcome> signInWithGoogle();
+}
+
+/// Slice 1 mapping of the SDK launch result: the browser opened -> ok, the
+/// browser did not open -> cancelled, an exception -> failed. Only the error
+/// type is logged, never a token or user id.
+Future<AuthOutcome> authOutcomeFromLaunch(Future<bool> Function() launch) async {
+  try {
+    final opened = await launch();
+    return opened ? AuthOutcome.ok : AuthOutcome.cancelled;
+  } catch (e) {
+    debugPrint('Google sign-in failed: ${e.runtimeType}');
+    return AuthOutcome.failed;
+  }
+}
+
 /// Production adapter over the Supabase GoTrue client.
-class SupabaseAnonAuth implements AnonAuth {
+class SupabaseAnonAuth implements AnonAuth, GoogleSignInAuth {
   final GoTrueClient _auth;
   SupabaseAnonAuth(this._auth);
 
@@ -26,6 +52,14 @@ class SupabaseAnonAuth implements AnonAuth {
   Future<void> signOut() async {
     await _auth.signOut();
   }
+
+  @override
+  Future<AuthOutcome> signInWithGoogle() => authOutcomeFromLaunch(
+        () => _auth.signInWithOAuth(
+          OAuthProvider.google,
+          redirectTo: kGoogleSignInRedirect,
+        ),
+      );
 }
 
 /// Ensure a server-issued session exists before the first API call.

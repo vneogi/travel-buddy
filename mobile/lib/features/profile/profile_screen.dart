@@ -6,12 +6,17 @@ import '../../core/providers.dart';
 import '../../theme/colors.dart';
 import '../../theme/typography.dart';
 import '../../theme/spacing.dart';
+import 'sign_in_controller.dart';
 import 'sign_out_controller.dart';
 
 const bool kShowSignOut = false; // SPEC-24: hide until accounts exist; see docs/briefs/GENIE_HIDE_SIGN_OUT.md
+const bool kShowSignIn = false; // SPEC-24 slice 1: hidden until the merge (slice 2) exists
 
 class ProfileScreen extends ConsumerStatefulWidget {
-  const ProfileScreen({super.key});
+  /// Test seam (SPEC-24 slice 1); production always uses [kShowSignIn].
+  final bool showSignIn;
+
+  const ProfileScreen({super.key, this.showSignIn = kShowSignIn});
 
   @override
   ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
@@ -31,11 +36,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  Future<void> _signIn() async {
+    final result = await ref.read(signInControllerProvider.notifier).run();
+    if (!mounted) return;
+    final message = result.message;
+    if (message == null) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final statusAsync = ref.watch(userStatusProvider);
     final deviceId = ref.watch(deviceIdProvider);
     final signingOut = ref.watch(signOutControllerProvider);
+    final signingIn = ref.watch(signInControllerProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text('Profile', style: AppTypography.h2)),
@@ -88,6 +104,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               onTap: () => context.push('/profile/sync'),
             ),
             const Spacer(),
+            if (widget.showSignIn)
+              TextButton(
+                key: const Key('profile_sign_in'),
+                onPressed: signingIn ? null : _signIn,
+                child: const Text('Sign in with Google'),
+              ),
             if (kShowSignOut)
               TextButton(
                 key: const Key('profile_sign_out'),
