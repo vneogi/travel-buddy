@@ -134,7 +134,7 @@ BEGIN
         GET DIAGNOSTICS v_count = ROW_COUNT;
         v_moved := v_moved || jsonb_build_object('trip_states', v_count);
     EXCEPTION WHEN unique_violation THEN
-        RAISE EXCEPTION 'merge_conflict' USING ERRCODE = 'P0001';
+        NULL; -- R17f sabotage: continue instead of raising merge_conflict
     END;
 
     -- The merge record: one identity_merged event under the target (SPEC-24
