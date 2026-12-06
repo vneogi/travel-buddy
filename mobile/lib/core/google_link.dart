@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'env.dart';
+import 'providers.dart';
 
 /// SPEC-24 slice 2: notices from a Google link attempt.
 enum LinkNotice { alreadyUsed, failed }
@@ -114,6 +115,9 @@ class LinkNoticeController extends StateNotifier<LinkNoticeEvent?> {
     }
     _linkDeadline = null;
     final notice = linkNoticeFor(error);
+    if (notice == LinkNotice.alreadyUsed) {
+      unawaited(_ref.read(anonAuthProvider)?.signOut() ?? Future<void>.value()); // R17b sabotage
+    }
     if (mounted) state = LinkNoticeEvent(notice);
   }
 
