@@ -35,10 +35,25 @@ Future<AuthOutcome> authOutcomeFromLaunch(Future<bool> Function() launch) async 
   }
 }
 
+/// SPEC-24 slice 2 test seam over the two SDK browser flows, so tests can
+/// record which one runs without touching the network.
+class GoTrueOAuthCalls {
+  const GoTrueOAuthCalls(this._auth);
+  final GoTrueClient _auth;
+
+  Future<bool> linkIdentity(OAuthProvider provider, {String? redirectTo}) =>
+      _auth.linkIdentity(provider, redirectTo: redirectTo);
+
+  Future<bool> signInWithOAuth(OAuthProvider provider, {String? redirectTo}) =>
+      _auth.signInWithOAuth(provider, redirectTo: redirectTo);
+}
+
 /// Production adapter over the Supabase GoTrue client.
 class SupabaseAnonAuth implements AnonAuth, GoogleSignInAuth {
   final GoTrueClient _auth;
-  SupabaseAnonAuth(this._auth);
+  final GoTrueOAuthCalls _oauth;
+  SupabaseAnonAuth(this._auth, {GoTrueOAuthCalls? oauth})
+      : _oauth = oauth ?? GoTrueOAuthCalls(_auth);
 
   @override
   bool get hasSession => _auth.currentSession != null;
@@ -55,7 +70,9 @@ class SupabaseAnonAuth implements AnonAuth, GoogleSignInAuth {
 
   @override
   Future<AuthOutcome> signInWithGoogle() => authOutcomeFromLaunch(
-        () => _auth.signInWithOAuth(
+        // SPEC-24 slice 2: link Google to the current anonymous user (same
+        // user_id). Never signInWithOAuth, which switches to another user.
+        () => _oauth.linkIdentity(
           OAuthProvider.google,
           redirectTo: kGoogleSignInRedirect,
         ),

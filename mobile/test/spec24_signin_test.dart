@@ -124,11 +124,13 @@ Future<void> _pumpProfile(WidgetTester tester, _Harness h, {bool? showSignIn}) a
 }
 
 void main() {
-  testWidgets('SI1 kShowSignIn is false and Profile has no sign-in button', (tester) async {
-    expect(kShowSignIn, isFalse);
+  testWidgets('SI1 kShowSignIn is true and Profile shows the sign-in button when not linked',
+      (tester) async {
+    // SPEC-24 slice 2 (owner approved 2026-12-06): the entry point is shown.
+    expect(kShowSignIn, isTrue);
     await _pumpProfile(tester, _Harness(_opened));
-    expect(find.byKey(const Key('profile_sign_in')), findsNothing);
-    expect(find.text('Sign in with Google'), findsNothing);
+    expect(find.byKey(const Key('profile_sign_in')), findsOneWidget);
+    expect(find.text('Sign in with Google'), findsOneWidget);
   });
 
   group('SI2 the controller maps the SDK result', () {

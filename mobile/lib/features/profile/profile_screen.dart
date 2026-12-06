@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/anon_session.dart';
 import '../../core/env.dart';
+import '../../core/google_link.dart';
 import '../../core/providers.dart';
 import '../../theme/colors.dart';
 import '../../theme/typography.dart';
@@ -10,7 +12,7 @@ import 'sign_in_controller.dart';
 import 'sign_out_controller.dart';
 
 const bool kShowSignOut = false; // SPEC-24: hide until accounts exist; see docs/briefs/GENIE_HIDE_SIGN_OUT.md
-const bool kShowSignIn = false; // SPEC-24 slice 1: hidden until the merge (slice 2) exists
+const bool kShowSignIn = true; // SPEC-24 slice 2: shown; sign-in links Google to this user
 
 class ProfileScreen extends ConsumerStatefulWidget {
   /// Test seam (SPEC-24 slice 1); production always uses [kShowSignIn].
@@ -39,6 +41,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _signIn() async {
     final result = await ref.read(signInControllerProvider.notifier).run();
     if (!mounted) return;
+    // Only a started link (the browser opened) makes stream errors count.
+    if (result.outcome == AuthOutcome.ok) {
+      ref.read(linkNoticeProvider.notifier).linkStarted();
+    }
     final message = result.message;
     if (message == null) return;
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
@@ -52,6 +58,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final deviceId = ref.watch(deviceIdProvider);
     final signingOut = ref.watch(signOutControllerProvider);
     final signingIn = ref.watch(signInControllerProvider);
+    final linked = ref.watch(googleLinkedProvider).valueOrNull ?? false;
+    ref.listen<LinkNoticeEvent?>(linkNoticeProvider, (previous, next) {
+      if (next == null || identical(previous, next)) return;
+      final copy = next.notice == LinkNotice.alreadyUsed ? kLinkAlreadyUsedCopy : kSignInFailedCopy;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(copy)));
+    });
 
     return Scaffold(
       appBar: AppBar(title: Text('Profile', style: AppTypography.h2)),
@@ -104,7 +116,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               onTap: () => context.push('/profile/sync'),
             ),
             const Spacer(),
-            if (widget.showSignIn)
+            if (widget.showSignIn && linked)
+              const Text('Signed in with Google', key: Key('profile_signed_in')),
+            if (widget.showSignIn && !linked)
               TextButton(
                 key: const Key('profile_sign_in'),
                 onPressed: signingIn ? null : _signIn,
