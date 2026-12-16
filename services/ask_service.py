@@ -2134,7 +2134,9 @@ class AskService:
             elif distance and near is None and not ranking:
                 # Owner decision 2026-12-06: a distance question needs an anchor.
                 resp = AskResponse(
-                    answer=DISTANCE_NO_ANCHOR_IN_TRIP_TEXT if in_trip else DISTANCE_NO_ANCHOR_TEXT,
+                    answer=DISTANCE_NO_ANCHOR_IN_TRIP_TEXT
+                    if in_trip and not question
+                    else DISTANCE_NO_ANCHOR_TEXT,
                     tier=TrustTier.HEDGE,
                     path=AskPath.GROUNDED_DETERMINISTIC,
                     intent=intent,
