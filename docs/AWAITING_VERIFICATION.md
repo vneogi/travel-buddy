@@ -15,6 +15,13 @@ other.
 Commits are identified by SHA only. Earlier revisions numbered work as `#84`,
 `#85` and so on; those numbers cannot be reconciled against `git log`.
 
+## Finding -- Dec 17 2026 -- restore on a fresh install awaits a phone check (PR #545, `d6ed6fa`)
+
+- Needs the final APK from `main` at or after `d6ed6fa`. Not on the phone yet.
+- Owner check, on a phone or after `adb shell pm clear com.vneogi.travelbuddy`: open the app online, confirm Home loads and is empty, open Profile, tap "Sign in with Google" with the Google account that owns the trips. Expected: the trips appear on Home, then open each trip once online so it is saved for offline use.
+- Also check the normal link path on a phone that has trips: tapping "Sign in with Google" still links (same trips, "Signed in with Google"), and cancelling the Google screen leaves the phone unchanged.
+- Failure copy to expect when sign-in does not finish: "Sign-in did not finish. Nothing on this phone was changed."
+
 ## Finding -- Dec 16 2026 -- server check of the linked phone account (read only)
 
 Owner ran a read-only join of `trip_states` and `auth.users` in the Supabase SQL editor for user_id `98571943-...`. It is the only account with trips created today; the Profile Device ID is not the user id.
