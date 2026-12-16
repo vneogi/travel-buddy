@@ -22,6 +22,13 @@ abstract class GoogleSignInAuth {
   Future<AuthOutcome> signInWithGoogle();
 }
 
+/// SPEC-24 restore (fresh install): sign in to the Google account, switching
+/// the session to it, so the account's trips load. No merge. A separate
+/// interface so [GoogleSignInAuth], [AnonAuth] and their fakes stay unchanged.
+abstract class GoogleRestoreAuth {
+  Future<AuthOutcome> restoreWithGoogle();
+}
+
 /// Slice 1 mapping of the SDK launch result: the browser opened -> ok, the
 /// browser did not open -> cancelled, an exception -> failed. Only the error
 /// type is logged, never a token or user id.
@@ -49,7 +56,7 @@ class GoTrueOAuthCalls {
 }
 
 /// Production adapter over the Supabase GoTrue client.
-class SupabaseAnonAuth implements AnonAuth, GoogleSignInAuth {
+class SupabaseAnonAuth implements AnonAuth, GoogleSignInAuth, GoogleRestoreAuth {
   final GoTrueClient _auth;
   final GoTrueOAuthCalls _oauth;
   SupabaseAnonAuth(this._auth, {GoTrueOAuthCalls? oauth})
@@ -73,6 +80,16 @@ class SupabaseAnonAuth implements AnonAuth, GoogleSignInAuth {
         // SPEC-24 slice 2: link Google to the current anonymous user (same
         // user_id). Never signInWithOAuth, which switches to another user.
         () => _oauth.linkIdentity(
+          OAuthProvider.google,
+          redirectTo: kGoogleSignInRedirect,
+        ),
+      );
+
+  @override
+  Future<AuthOutcome> restoreWithGoogle() => authOutcomeFromLaunch(
+        // SPEC-24 restore: only for a phone with no trips. Switches the session
+        // to the Google account (a different user_id); nothing is merged.
+        () => _oauth.signInWithOAuth(
           OAuthProvider.google,
           redirectTo: kGoogleSignInRedirect,
         ),
