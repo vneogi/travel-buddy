@@ -423,6 +423,10 @@ DISTANCE_NO_ANCHOR_TEXT = (
     "I can measure distance from a stop or hotel on a trip with a map location. "
     "Open a trip, then ask again."
 )
+# Trip Chat (in_trip): the trip has no stop or hotel with a map location.
+DISTANCE_NO_ANCHOR_IN_TRIP_TEXT = (
+    "I can't find a stop or hotel with a map location to measure from right now."
+)
 RANKING_CAPTION = "We do not rank places by quality. These are places from our list for this area:"
 OUT_OF_SCOPE_COPY = (
     "I can't rank places by quality, because we don't have review data. I can "
@@ -2018,6 +2022,7 @@ class AskService:
         llm_key_present: bool = False,
         target_node_id: Optional[str] = None,
         near: Optional[dict] = None,
+        in_trip: bool = False,
         **kwargs: Any,
     ) -> AskResponse:
         """Handle a trip-scoped Ask question.
@@ -2129,7 +2134,7 @@ class AskService:
             elif distance and near is None and not ranking:
                 # Owner decision 2026-12-06: a distance question needs an anchor.
                 resp = AskResponse(
-                    answer=DISTANCE_NO_ANCHOR_TEXT,
+                    answer=DISTANCE_NO_ANCHOR_IN_TRIP_TEXT if in_trip else DISTANCE_NO_ANCHOR_TEXT,
                     tier=TrustTier.HEDGE,
                     path=AskPath.GROUNDED_DETERMINISTIC,
                     intent=intent,

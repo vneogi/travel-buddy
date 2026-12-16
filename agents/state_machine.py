@@ -1595,6 +1595,9 @@ class TripStateMachine:
                     booking_reach=booking_reach,
                 )
         else:
+            from services.ask_anchor import ask_anchor_for
+
+            _ask_now = state.get("now_utc") or datetime.now(tz=timezone.utc)
             ask_resp = await ask_svc.handle_ask(
                 question=state["message"],
                 geo_region=geo_region,
@@ -1608,6 +1611,8 @@ class TripStateMachine:
                 llm_key_present=llm_key_present,
                 target_node_id=state.get("target_node_id"),
                 trip_nodes=trip_nodes_dicts,
+                near=ask_anchor_for(trip_nodes_dicts, _ask_now, geo_region),
+                in_trip=True,
             )
 
         state["response"] = ask_resp.answer
