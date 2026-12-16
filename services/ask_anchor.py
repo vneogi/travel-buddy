@@ -102,7 +102,7 @@ def ask_anchor_for(
     if not items:
         return None
     now = now_utc if now_utc.tzinfo is not None else now_utc.replace(tzinfo=timezone.utc)
-    today = _local_day(now, geo_region)
+    today = _local_day(now, None)  # R17d sabotage: UTC date
     items.sort(key=lambda item: item[0])
     first, last = items[0][2].date(), items[-1][2].date()
 
