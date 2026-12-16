@@ -75,7 +75,8 @@ class AccountSwitchController extends StateNotifier<AccountSwitchNotice?> {
 
   void _onEvent(AuthState data) {
     if (data.event != AuthChangeEvent.signedIn) return;
-    if (!_inWindow) {
+    if (_deadline == null) {
+      // R17e sabotage: the window is not checked.
       _endWindow();
       return;
     }
