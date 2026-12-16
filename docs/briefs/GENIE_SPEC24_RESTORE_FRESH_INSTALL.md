@@ -9,6 +9,25 @@ stop and report. Do not widen scope. This ships before the Tanzania freeze
 Base: `origin/main` at or after `fef5b44`. CI is the gate. No server code, no
 migration, no hosted change, no Flutter install (CI runs Flutter).
 
+> Amendment 2026-12-16, after Genie's preflight (planning agent decisions,
+> given in chat; they win over section 1 steps 2 and 3 where they differ):
+> 1. "The phone has no trips" reads the cached Home list for the current
+>    identity (`getCachedTripList(identityCacheScope)`), not the live
+>    `homeSnapshotProvider`, which is disposed on Profile. Known-empty means a
+>    cached list exists with no trips and no featured trip. No cached list
+>    means unknown, and unknown means the link path. Home writes the cache
+>    after every successful network load, so a fresh install that reached Home
+>    online is known-empty.
+> 2. New read-only `OfflineDatabase.hasCachedTripRows()`: true when
+>    `cache_trip` has any row, across all identities. Restore runs only when
+>    the cached list is known-empty AND this is false.
+> 3. `SignInResult` records which path ran. Profile calls `linkStarted()` only
+>    for the link path; the restore path starts `AccountSwitchController` and
+>    shows the restore failure copy. The controller ignores `tokenRefreshed`,
+>    `initialSession` and `userUpdated`.
+> 4. Tests RS1 to RS4 drive the cached-list and `cache_trip` inputs. Add RS12:
+>    no cached list means the link path.
+
 ## 0. Why, and what this slice is not
 
 Today "Sign in with Google" only links Google to the current anonymous user
