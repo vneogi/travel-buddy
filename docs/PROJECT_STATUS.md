@@ -157,6 +157,7 @@ numbers were taken by other work while they sat unimplemented.
 - Gap found: in the trip Chat, "closest market" and "nearest museum" always answer "Open a trip, then ask again", even with a trip open, because the in-trip Chat path never sends an anchor (`near`). Only the Home "Ask about a place" screen builds one. Owner decision 2026-12-16: the server picks the starting point from the trip's own stops, with the same rule as "Ask about a place", and says plainly when no stop or hotel has a map location. Brief: `docs/briefs/GENIE_TRIP_CHAT_ASK_ANCHOR.md` (server only; needs a hosted redeploy, no APK).
 - Still open: the km list on "Ask about a place"; the same trips as before sign-in (no before list recorded); and a read-only check that the Zanzibar trip on Home is the new one.
 - Migration 0030 is still not applied to hosted (slice 4 has no caller yet).
+- Owner decision 2026-12-16 (final window before the Tanzania freeze, about 24 hours from 18:45 IST): build "restore trips on a fresh install" so a lost, reset or replacement phone can reach the account's trips (brief `docs/briefs/GENIE_SPEC24_RESTORE_FRESH_INSTALL.md`; Flutter only, no merge, no migration). SPEC-24 slice 4 (merging two accounts that both have trips) is parked until after the trip. After the freeze: bug fixes only. Order for the owner: hosted redeploy from `main` (carries #536), then the restore slice, then the final APK, then the pm clear restore check.
 
 ### Update 2026-12-06
 
