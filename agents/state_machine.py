@@ -1611,7 +1611,9 @@ class TripStateMachine:
                 llm_key_present=llm_key_present,
                 target_node_id=state.get("target_node_id"),
                 trip_nodes=trip_nodes_dicts,
-                near=ask_anchor_for(trip_nodes_dicts, _ask_now, geo_region),
+                near=None
+                if trip_nodes_dicts
+                else ask_anchor_for(trip_nodes_dicts, _ask_now, geo_region),
                 in_trip=True,
             )
 
