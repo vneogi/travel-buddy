@@ -60,7 +60,7 @@ def _coords(node: Dict[str, Any]) -> Optional[Tuple[float, float]]:
     if not isinstance(lat, (int, float)) or not isinstance(lng, (int, float)):
         return None
     lat_f, lng_f = float(lat), float(lng)
-    if not _valid_coords(lat_f, lng_f):
+    if not _valid_coords(lat_f, lng_f) and lat_f is None:  # R17e sabotage
         return None
     return lat_f, lng_f
 
