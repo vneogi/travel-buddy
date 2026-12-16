@@ -150,7 +150,14 @@ numbers were taken by other work while they sat unimplemented.
 
 ## What is Next (Priority Order)
 
-### Update 2026-12-06 (read first)
+### Update 2026-12-16 (read first)
+
+- Owner deployed hosted `travel-buddy-00024-kc2` from `7a0cb34` (carries Ask "closest" and distance, PR #506) and installed field APK `f052f5f1...` on `49261FDKD001JM`. Recorded in `docs/HOSTED_STATE.md`, `docs/ANDROID_BUILD.md`, and the dated finding in `docs/AWAITING_VERIFICATION.md`.
+- Passed on the phone: API Host correct; no Sign Out; "Sign in with Google" then "Signed in with Google"; no-trip "closest market" gives the open-a-trip message; "nearest beach" and "best beach" give the plain refusal.
+- Still open: trip-open "closest market" (market list, not hours); trip-open "nearest museum" km list and the "best museum" caption; the same trips as before sign-in (no before list recorded); and whether the Zanzibar trip on Home is the new one.
+- Migration 0030 is still not applied to hosted (slice 4 has no caller yet).
+
+### Update 2026-12-06
 
 - Merged today: PR #500 to #502 (hosted 00023-8b6, APK `14c9b9b`, phone checks A to F
   recorded), #503 and #506 (Ask "closest" fix and nearest/closest distance), #504 and #507

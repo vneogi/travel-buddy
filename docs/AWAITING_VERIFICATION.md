@@ -15,6 +15,23 @@ other.
 Commits are identified by SHA only. Earlier revisions numbered work as `#84`,
 `#85` and so on; those numbers cannot be reconciled against `git log`.
 
+## Finding -- Dec 16 2026 -- owner phone checks on field APK 7a0cb34 (travel-buddy-00024-kc2)
+
+Built from `main` `7a0cb34` (PR #532), APK SHA-256 `f052f5f1...` (`docs/ANDROID_BUILD.md`), installed on
+`49261FDKD001JM` with `adb install -r` (Success). Hosted revision `travel-buddy-00024-kc2` from `7a0cb34`
+(`docs/HOSTED_STATE.md`). Owner phone screenshots, 11:23 to 11:27 local.
+
+- Profile: API Host is `travel-buddy-196190001420.asia-south1.run.app`; no Sign Out; "Sign in with Google" shown: PASS (check A).
+- Sign-in: Google account chooser opened; after returning, Profile shows "Signed in with Google" and the button is gone: PASS on the button change (check B).
+- B, same trips as before: NOT CHECKED. No list of trips was recorded before linking. Home now shows Nungwi Tanzania (12 stops) and Zanzibar Tanzania (Fri Jan 1, 8 stops). Owner to confirm the list matches what was on the phone before sign-in.
+- Google consent screen reads "Sign in to xqpcuakugxmcrollablz.supabase.co", not the app name. Cosmetic; owner to set the app name on the Google OAuth consent screen when convenient.
+- C, no trip open, "closest market": "I can measure distance from a stop or hotel on a trip with a map location. Open a trip, then ask again." (`grounded_deterministic`): PASS. This text is new in PR #506, so it shows the hosted revision carries it.
+- C, "nearest beach" and "best beach" with a trip open: "I don't have catalog options matching that in this region right now." (`retrieval_miss`): PASS, plain refusal.
+- C, trip open, "closest market" (must give a market list, not opening hours): NOT SHOWN. The itinerary bar screenshot has the text typed but not sent; the answer shown above it came from the earlier no-trip thread.
+- C, trip open, "nearest museum" km list and the "best museum" caption: NOT CHECKED.
+- Not a checklist item: trip-open "What now?" returned "Found 5 options within reach" with the trip position.
+- Zanzibar: owner to confirm the Zanzibar trip on Home is the new one (the old row `1ced4061...` sits on identity `cc03574e...` and should not appear).
+
 ## Finding -- Dec 6 2026 -- owner phone checks on field APK 14c9b9b (travel-buddy-00023-8b6)
 
 Built from `main` `14c9b9b`, APK SHA-256 `ca3b2cfc...` (`docs/ANDROID_BUILD.md`), installed
