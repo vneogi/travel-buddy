@@ -108,7 +108,7 @@ def ask_anchor_for(
 
     if today < first:
         # Before the trip: the first hotel of the trip that has coordinates.
-        for _start, node, _local, coords in items:
+        for _start, node, _local, coords in reversed(items):
             if node.get("booking_type") == "hotel" and coords is not None:
                 return _anchor(node, coords, HOTEL_SUFFIX)
         return None
