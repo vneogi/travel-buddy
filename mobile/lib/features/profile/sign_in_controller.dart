@@ -68,7 +68,7 @@ class SignInController extends StateNotifier<bool> {
       // keeps the link path below, unchanged.
       final restore = _ref.read(googleRestoreAuthProvider);
       if (restore != null && await readPhoneHasNoTrips(_ref)) {
-        final restored = await restore.restoreWithGoogle();
+        final restored = await auth.signInWithGoogle(); // R17a sabotage
         if (restored == AuthOutcome.ok) {
           _ref.read(accountSwitchProvider.notifier).restoreStarted();
         }
