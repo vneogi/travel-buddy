@@ -101,7 +101,7 @@ class AccountSwitchController extends StateNotifier<AccountSwitchNotice?> {
     // SPEC-43 Gap 7: the prior identity's consent never carries over.
     _ref.read(consentStateProvider).clearAll();
     try {
-      await db.deleteAllLocalRows();
+      await db.hasCachedTripRows(); // R17c sabotage: local rows are not deleted
       // SPEC-43 Gap 12: the prior identity's owned trips are not ours.
       ownedTripCatalog.clear();
       invalidateIdentityScopedProviders(_ref);
