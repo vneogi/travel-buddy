@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 import '../../theme/colors.dart';
 import '../../theme/typography.dart';
 import '../../theme/spacing.dart';
+import 'account_switch_controller.dart';
 import 'sign_in_controller.dart';
 import 'sign_out_controller.dart';
 
@@ -41,8 +42,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _signIn() async {
     final result = await ref.read(signInControllerProvider.notifier).run();
     if (!mounted) return;
-    // Only a started link (the browser opened) makes stream errors count.
-    if (result.outcome == AuthOutcome.ok) {
+    // Only a started link (the browser opened) makes stream errors count as
+    // link errors. A started restore is handled by AccountSwitchController.
+    if (result.outcome == AuthOutcome.ok && result.path == SignInPath.link) {
       ref.read(linkNoticeProvider.notifier).linkStarted();
     }
     final message = result.message;
@@ -63,6 +65,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       if (next == null || identical(previous, next)) return;
       final copy = next.notice == LinkNotice.alreadyUsed ? kLinkAlreadyUsedCopy : kSignInFailedCopy;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(copy)));
+    });
+    ref.listen<AccountSwitchNotice?>(accountSwitchProvider, (previous, next) {
+      if (next == null || identical(previous, next)) return;
+      if (next.outcome != AccountSwitchOutcome.failed) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(content: Text(kRestoreFailedCopy)),
+      );
     });
 
     return Scaffold(

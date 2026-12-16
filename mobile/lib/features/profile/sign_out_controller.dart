@@ -75,15 +75,19 @@ class SignOutController extends StateNotifier<bool> {
     }
   }
 
-  void _invalidateIdentityScopedProviders() {
-    _ref.invalidate(identityCacheScopeProvider);
-    _ref.invalidate(consentStateProvider);
-    _ref.invalidate(userStatusProvider);
-    _ref.invalidate(homeSnapshotProvider);
-    _ref.invalidate(itineraryControllerProvider);
-    _ref.invalidate(alertsNotifierProvider);
-    _ref.invalidate(departureNotifierProvider);
-  }
+  void _invalidateIdentityScopedProviders() => invalidateIdentityScopedProviders(_ref);
+}
+
+/// The identity-scoped providers an identity change invalidates. Shared by
+/// sign-out and the SPEC-24 restore account switch.
+void invalidateIdentityScopedProviders(Ref ref) {
+  ref.invalidate(identityCacheScopeProvider);
+  ref.invalidate(consentStateProvider);
+  ref.invalidate(userStatusProvider);
+  ref.invalidate(homeSnapshotProvider);
+  ref.invalidate(itineraryControllerProvider);
+  ref.invalidate(alertsNotifierProvider);
+  ref.invalidate(departureNotifierProvider);
 }
 
 final signOutControllerProvider =

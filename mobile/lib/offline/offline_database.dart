@@ -431,6 +431,13 @@ class OfflineDatabase {
     return rows.isEmpty ? null : rows.first['state_json'] as String;
   }
 
+  /// SPEC-24 restore: true when any identity has a cached trip row. Read only.
+  Future<bool> hasCachedTripRows() async {
+    final database = await db;
+    final rows = await database.rawQuery('SELECT 1 FROM cache_trip LIMIT 1');
+    return rows.isNotEmpty;
+  }
+
   Future<void> cacheTripList(String cacheKey, String listJson) async {
     final database = await db;
     await database.insert('cache_trip_list', {
