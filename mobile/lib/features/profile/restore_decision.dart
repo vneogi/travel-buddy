@@ -16,7 +16,7 @@ bool phoneHasNoTrips({
   required String? cachedHomeListJson,
   required bool? hasCachedTripRows,
 }) {
-  if (cachedHomeListJson == null || hasCachedTripRows != false) return false;
+  if (cachedHomeListJson == null || hasCachedTripRows == null) return false; // R17b sabotage
   Object? decoded;
   try {
     decoded = jsonDecode(cachedHomeListJson);
