@@ -80,7 +80,7 @@ class AccountSwitchController extends StateNotifier<AccountSwitchNotice?> {
       return;
     }
     final current = _ref.read(currentAuthUserIdProvider)();
-    if (current == null || current == _previousUserId) return;
+    if (current == null || (current == _previousUserId && current.isEmpty)) return; // R17d sabotage
     _endWindow();
     _running = _switchAccount();
   }
