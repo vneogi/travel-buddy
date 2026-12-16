@@ -399,10 +399,20 @@ void main() {
     expect(h.restore.calls, 1);
     await h.emit(AuthChangeEvent.signedIn, asUser: _userB);
     expect(h.events, ['sync.halt', 'consent.clear', 'db.deleteAll', 'sync.reset', 'sync.start']);
-    for (final table in _localTables) {
+    // The refetch may write the NEW account's Home list; none may remain under
+    // the previous identity's cache scope.
+    final database = await h.db.db;
+    final previous = await database.rawQuery(
+      'SELECT COUNT(*) AS c FROM cache_trip_list WHERE cache_key = ?',
+      ['account:$_userA'],
+    );
+    expect((previous.single['c'] as num).toInt(), 0, reason: 'previous identity list remains');
+    expect(await h.count('cache_trip'), 0);
+    expect(await h.count('outbox'), 0);
+    expect(await h.db.getOutboxSize(), 0);
+    for (final table in _localTables.where((t) => t != 'cache_trip_list')) {
       expect(await h.count(table), 0, reason: '$table should be empty');
     }
-    expect(await h.db.getOutboxSize(), 0);
     expect(ownedTripCatalog.loaded, isFalse);
     expect(ownedTripCatalog.ids, isEmpty);
     expect(h.consent.allows(_purpose), isFalse);

@@ -7,7 +7,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/google_link.dart';
 import '../../core/providers.dart';
 import '../../routing/trip_route_auth.dart';
-import '../home/home_controller.dart';
 import 'sign_out_controller.dart';
 
 /// The current auth user id, read only when needed and never logged.
@@ -33,8 +32,9 @@ class AccountSwitchNotice {
 /// user id and then runs the switch lifecycle (shape of SignOutController):
 /// 1. halt sync; 2. clear consent; 3. delete every local row, including the
 /// whole outbox, and clear ownedTripCatalog; 4. invalidate the identity-scoped
-/// providers; 5. reset the auth halt and restart sync; 6. refresh the Home
-/// trip list. Ignores tokenRefreshed, initialSession, userUpdated and every
+/// providers; 5. reset the auth halt and restart sync; 6. the Home trip list
+/// refetches for the new account (homeSnapshotProvider is invalidated once,
+/// by the shared helper in step 4). Ignores tokenRefreshed, initialSession, userUpdated and every
 /// other event, a signedIn with the same user id, anything outside the window
 /// and anything when no restore was started. Never signs out and never mints
 /// an anonymous user. The previous user id is held in memory only, only
@@ -107,8 +107,6 @@ class AccountSwitchController extends StateNotifier<AccountSwitchNotice?> {
       invalidateIdentityScopedProviders(_ref);
       sync.resetAuthHalted();
       await sync.start();
-      // Refresh the Home trip list so the account's trips load.
-      _ref.invalidate(homeSnapshotProvider);
       if (mounted) state = AccountSwitchNotice(AccountSwitchOutcome.switched);
     } catch (e) {
       // Sync stays halted, so nothing of the prior identity can upload.
