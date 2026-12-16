@@ -15,6 +15,15 @@ other.
 Commits are identified by SHA only. Earlier revisions numbered work as `#84`,
 `#85` and so on; those numbers cannot be reconciled against `git log`.
 
+## Finding -- Dec 16 2026 -- server check of the linked phone account (read only)
+
+Owner ran a read-only join of `trip_states` and `auth.users` in the Supabase SQL editor for user_id `98571943-...`. It is the only account with trips created today; the Profile Device ID is not the user id.
+
+- Two trips: `zanzibar_tanzania` (created 2026-12-16 05:55:21 UTC) and `nungwi_tanzania` (created 05:55:56 UTC).
+- Email on the account is the owner's Google address; `is_anonymous` is false. Google linking took effect on the server, and the user id is unchanged.
+- No row `1ced4061...` on this account. It stays under `cc03574e...`.
+- Owner confirmed 2026-12-16: both trips were created today, just before the phone checks. So the "same trips as before sign-in" check does not apply; there were no earlier trips on this account to compare against.
+
 ## Finding -- Dec 16 2026 -- owner phone checks on field APK 7a0cb34 (travel-buddy-00024-kc2)
 
 Built from `main` `7a0cb34` (PR #532), APK SHA-256 `f052f5f1...` (`docs/ANDROID_BUILD.md`), installed on
