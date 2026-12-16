@@ -15,6 +15,22 @@ other.
 Commits are identified by SHA only. Earlier revisions numbered work as `#84`,
 `#85` and so on; those numbers cannot be reconciled against `git log`.
 
+## Finding -- Dec 16 2026 -- owner phone checks on field APK 7a0cb34 (travel-buddy-00024-kc2)
+
+Built from `main` `7a0cb34` (PR #532), APK SHA-256 `f052f5f1...` (`docs/ANDROID_BUILD.md`), installed on
+`49261FDKD001JM` with `adb install -r` (Success). Hosted revision `travel-buddy-00024-kc2` from `7a0cb34`
+(`docs/HOSTED_STATE.md`). Owner phone screenshots, 11:23 to 11:27 local.
+
+- Profile: API Host is `travel-buddy-196190001420.asia-south1.run.app`; no Sign Out; "Sign in with Google" shown: PASS (check A).
+- Sign-in: Google account chooser opened; after returning, Profile shows "Signed in with Google" and the button is gone: PASS on the button change (check B).
+- B, same trips as before: NOT CHECKED. No list of trips was recorded before linking. Home now shows Nungwi Tanzania (12 stops) and Zanzibar Tanzania (Fri Jan 1, 8 stops). Owner to confirm the list matches what was on the phone before sign-in.
+- Google consent screen reads "Sign in to xqpcuakugxmcrollablz.supabase.co", not the app name. Cosmetic; owner to set the app name on the Google OAuth consent screen when convenient.
+- C, trip Chat screen, "closest market" (sent at 11:26 and again from the itinerary bar at 11:27): "I can measure distance from a stop or hotel on a trip with a map location. Open a trip, then ask again." (`grounded_deterministic`). This is not opening hours, so the #506 routing fix is live on the hosted revision. It does not meet the checklist expectation (a market list), and the wording is wrong inside an open trip. Cause, read from `main`: the in-trip Chat path (`agents/state_machine.py`, `handle_ask`) never passes `near`, so every nearest or closest question there gets the no-anchor text. The anchor is built only on the Home "Ask about a place" screen (`ask_anchor.dart`, sent as `near` on `POST /api/v1/ask`). The earlier checklist line that expected a km list "with a trip open" applied only to that screen.
+- C, trip Chat screen, "nearest beach" and "best beach": "I don't have catalog options matching that in this region right now." (`retrieval_miss`): PASS, plain refusal.
+- C, "nearest museum" km list and the "best museum" caption: NOT CHECKED. Per the code, in the trip Chat these give the no-anchor text and the ranking caption without km. The km list can only appear on "Ask about a place", and only when the default trip has a stop with coordinates that has started today or, before the trip starts, a hotel with coordinates.
+- Not a checklist item: trip-open "What now?" returned "Found 5 options within reach" with the trip position.
+- Zanzibar: Home lists Zanzibar Tanzania (Fri Jan 1, 8 stops). The screenshots cannot show which row it is. The old row `1ced4061...` sits on identity `cc03574e...` and the phone is on a different identity, so it should not appear. Owner can confirm with a read-only `trip_states` query by `user_id`.
+
 ## Finding -- Dec 6 2026 -- owner phone checks on field APK 14c9b9b (travel-buddy-00023-8b6)
 
 Built from `main` `14c9b9b`, APK SHA-256 `ca3b2cfc...` (`docs/ANDROID_BUILD.md`), installed

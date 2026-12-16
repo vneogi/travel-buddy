@@ -157,6 +157,23 @@ are created by `flutter pub get` from the `.arb` files and are not committed.
 | Device | `49261FDKD001JM` (`adb install -r`: Success) |
 | Includes | SPEC-25 Ask best place (#440) and distance from the stop (#451); consent ledger routes (#472); phone consent gate (#480); consent deletion execution (#487, server); retention dry-run script (#494, owner-run, not in the app); SPEC-59 venue signal table and loader (no app change) |
 
+Field APK built 2026-12-16 (owner Windows, `main` `7a0cb34`). Owner ran
+`flutter build apk --release` with the dart-defines below (anon key only, value
+not recorded), recorded the SHA-256, then `adb install -r` (Success) on the
+Pixel Fold.
+
+| Field | Value |
+|---|---|
+| Source commit SHA | `7a0cb34` (main, PR #532; SPEC-24 slices 2 and 3 merged) |
+| Platform | Android |
+| Artifact | Signed release APK (`app-release.apk`, 79.6 MB) |
+| Hosted API hostname | `travel-buddy-196190001420.asia-south1.run.app` |
+| Cloud Run revision | `travel-buddy-00024-kc2` |
+| Build command | `flutter build apk --release` with `TB_API_BASE_URL`, `TB_SUPABASE_URL` and `TB_SUPABASE_ANON_KEY` dart-defines (anon key only; value not recorded) |
+| APK SHA-256 | `f052f5f124ceb9c09df5806b3d1cc602f0bbbe7d2e65eb6a54893f6c6fb58959` |
+| Device | `49261FDKD001JM` (`adb install -r`: Success) |
+| Includes | SPEC-24 slice 1 Google sign-in plumbing (#513) and slice 2 Google linking with the button shown (#519); Sign Out hidden (#507); Ask "closest" and distance (#506, server side, live on `00024-kc2`) |
+
 Earlier tables below are historical records.
 
 ## What to record in the PR (no secrets)
