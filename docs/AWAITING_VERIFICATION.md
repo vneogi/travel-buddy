@@ -22,7 +22,7 @@ Owner ran a read-only join of `trip_states` and `auth.users` in the Supabase SQL
 - Two trips: `zanzibar_tanzania` (created 2026-12-16 05:55:21 UTC) and `nungwi_tanzania` (created 05:55:56 UTC).
 - Email on the account is the owner's Google address; `is_anonymous` is false. Google linking took effect on the server, and the user id is unchanged.
 - No row `1ced4061...` on this account. It stays under `cc03574e...`.
-- Open: both rows were created today at about 11:25 IST, and no earlier rows exist under this user id. So "same trips as before sign-in" is still not proven. Either the trips were created today, or trips saved earlier on the phone never reached the server. Owner to confirm which, because a trip that never synced is lost on reinstall.
+- Owner confirmed 2026-12-16: both trips were created today, just before the phone checks. So the "same trips as before sign-in" check does not apply; there were no earlier trips on this account to compare against.
 
 ## Finding -- Dec 16 2026 -- owner phone checks on field APK 7a0cb34 (travel-buddy-00024-kc2)
 
