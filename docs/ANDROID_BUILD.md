@@ -174,6 +174,24 @@ Pixel Fold.
 | Device | `49261FDKD001JM` (`adb install -r`: Success) |
 | Includes | SPEC-24 slice 1 Google sign-in plumbing (#513) and slice 2 Google linking with the button shown (#519); Sign Out hidden (#507); Ask "closest" and distance (#506, server side, live on `00024-kc2`) |
 
+Field APK built 2026-12-17 (owner Windows, `main` `552e767`). Owner ran
+`flutter build apk --release` with the dart-defines below (anon key only, value
+not recorded), recorded the SHA-256, then `adb install -r` (Success) on the
+Pixel Fold. Phone checks (restore on a fresh install, trip Chat "closest
+market", "Ask about a place") are pending; their results go in the next update.
+
+| Field | Value |
+|---|---|
+| Source commit SHA | `552e767` (main; restore #545 `d6ed6fa`, docs #551 `36ba11a`, docs #544 `552e767`) |
+| Platform | Android |
+| Artifact | Signed release APK (`app-release.apk`, 79.7 MB) |
+| Hosted API hostname | `travel-buddy-196190001420.asia-south1.run.app` |
+| Cloud Run revision | `travel-buddy-00025-ntr` |
+| Build command | `flutter build apk --release` with `TB_API_BASE_URL`, `TB_SUPABASE_URL` and `TB_SUPABASE_ANON_KEY` dart-defines (anon key only; value not recorded) |
+| APK SHA-256 | `5653a9fc8bf500b4898bbfb2d621e15ca62f1f44ecc5f7abb21fe1dce2ca758c` |
+| Device | `49261FDKD001JM` (`adb install -r`: Success) |
+| Includes | SPEC-24 restore on a fresh install, Flutter only (#545); trip Chat Ask distance anchor (#536, server, live on `00025-ntr`); everything in the 2026-12-16 build |
+
 Earlier tables below are historical records.
 
 ## What to record in the PR (no secrets)
