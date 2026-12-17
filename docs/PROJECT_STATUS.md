@@ -150,7 +150,14 @@ numbers were taken by other work while they sat unimplemented.
 
 ## What is Next (Priority Order)
 
-### Update 2026-12-16 (read first)
+### Update 2026-12-17 (read first)
+
+- Owner deployed hosted `travel-buddy-00025-ntr` (100% traffic) from `main` `552e767` (`GET /api/v1/health` 200, `venues_loaded` 146; carries trip Chat Ask anchor PR #536, `fef5b44`; no migration applied, migration 0030 still unapplied).
+- Owner built the field APK from `main` `552e767` (`app-release.apk`, 79.7 MB, SHA-256 `5653a9fc8bf500b4898bbfb2d621e15ca62f1f44ecc5f7abb21fe1dce2ca758c`; carries restore on a fresh install PR #545, `d6ed6fa`) and installed it on `49261FDKD001JM` (`adb install -r`: Success). Recorded in `docs/HOSTED_STATE.md`, `docs/ANDROID_BUILD.md`, and `docs/AWAITING_VERIFICATION.md`.
+- Remaining for the owner before the freeze: phone checks on `49261FDKD001JM` (trip Chat "closest market" and "best museum", Home "Ask about a place" "nearest museum", `pm clear` fresh-install restore, and offline sanity).
+- SPEC-24 slice 4 (merge two accounts) stays parked until after the trip. After the freeze: bug fixes only.
+
+### Update 2026-12-16
 
 - Owner deployed hosted `travel-buddy-00024-kc2` from `7a0cb34` (carries Ask "closest" and distance, PR #506) and installed field APK `f052f5f1...` on `49261FDKD001JM`. Recorded in `docs/HOSTED_STATE.md`, `docs/ANDROID_BUILD.md`, and the dated finding in `docs/AWAITING_VERIFICATION.md`.
 - Passed on the phone: API Host correct; no Sign Out; "Sign in with Google" then "Signed in with Google"; "closest market" no longer routes to opening hours; "nearest beach" and "best beach" give the plain refusal.
