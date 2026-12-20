@@ -17,7 +17,7 @@ Commits are identified by SHA only. Earlier revisions numbered work as `#84`,
 
 ## Finding -- Dec 17 2026 -- restore on a fresh install awaits a phone check (PR #545, `d6ed6fa`)
 
-- Needs the final APK from `main` at or after `d6ed6fa`. Not on the phone yet.
+- Built from `main` `552e767`, APK SHA-256 `5653a9fc...` (`docs/ANDROID_BUILD.md`), installed on `49261FDKD001JM` (`adb install -r`: Success). Hosted revision `travel-buddy-00025-ntr` from `552e767` (`docs/HOSTED_STATE.md`, health 200, `venues_loaded` 146; carries trip Chat Ask anchor #536). Phone checks pending.
 - Owner check, on a phone or after `adb shell pm clear com.vneogi.travelbuddy`: open the app online, confirm Home loads and is empty, open Profile, tap "Sign in with Google" with the Google account that owns the trips. Expected: the trips appear on Home, then open each trip once online so it is saved for offline use.
 - Also check the normal link path on a phone that has trips: tapping "Sign in with Google" still links (same trips, "Signed in with Google"), and cancelling the Google screen leaves the phone unchanged.
 - Failure copy to expect when sign-in does not finish: "Sign-in did not finish. Nothing on this phone was changed."
